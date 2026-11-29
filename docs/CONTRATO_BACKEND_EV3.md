@@ -2,15 +2,17 @@
 
 ## Código fuente verificado
 
-Revisión local de `chilegol-backend`, rama `main`, commit `3b3f209`. `pom.xml` declara Java 21, Spring Boot 4.1.2, el controlador PostgreSQL y `springdoc-openapi-starter-webmvc-ui` 3.0.0. El repositorio incluye `mvnw`, `mvnw.cmd` y `.mvn/wrapper/maven-wrapper.properties`. El mensaje del commit identifica Neon como destino de PostgreSQL. `application.yaml` configura el puerto `8081`, las variables `DB_URL`, `DB_USER` y `DB_PASSWORD`, y `ddl-auto: update`.
+Revisión de solo lectura de `chilegol-backend` publicado en `main` y `backend`, commit `ed362fd`. `pom.xml` declara Java 21, Spring Boot 4.1.2, el controlador PostgreSQL y `springdoc-openapi-starter-webmvc-ui` 3.0.0. El repositorio incluye `mvnw`, `mvnw.cmd` y `.mvn/wrapper/maven-wrapper.properties`. La configuración admite PostgreSQL mediante variables de entorno. La revisión publicada incluye `.dockerignore` y `docker-compose.yml`. `application.yaml` configura el puerto `8081`, las variables `DB_URL`, `DB_USER` y `DB_PASSWORD`, y `ddl-auto: update`.
 
 Los seis controladores declaran rutas bajo `/api/v1` y permiten cualquier origen en CORS. La URL local esperada es `http://localhost:8081/api/v1`. Se puede copiar `.env.example` a `.env.local` para configurar `VITE_API_URL`. Es una variable pública de Vite y debe contener solo la URL base. Los servicios agregan rutas relativas a esa base.
+
+Compose declara `build: .` y espera un archivo `.env` en el entorno de despliegue. El árbol publicado de `ed362fd` carece de `Dockerfile`. Para la validación aislada está disponible la vía de Java 21 y Maven Wrapper.
 
 ## Las 22 operaciones
 
 La tabla usa rutas completas. Los parámetros de ruta son `Long` y ningún método declara parámetros de consulta. Las respuestas de éxito y las ramas de error de la tabla corresponden a lo que declaran explícitamente los controladores. La validación y el manejo de excepciones de Spring pueden producir otros errores. En particular, las búsquedas individuales de productos y usuarios lanzan `RuntimeException` cuando falta el registro y los controladores no mapean ese caso a un `404`.
 
-El acceso de la última columna describe el uso previsto en ChileGol a partir del Anexo 1. **Público** indica lectura de tienda sin sesión. **Inicio de sesión o registro** indica una operación previa a la sesión que requiere protección del backend. Si se nombran roles, el uso previsto exige sesión y autorización. **Por acordar** marca catálogos auxiliares cuya política de acceso debe confirmarse. La revisión `3b3f209` carece de controles efectivos para aplicar esta columna.
+El acceso de la última columna describe el uso previsto en ChileGol a partir del Anexo 1. **Público** indica lectura de tienda sin sesión. **Inicio de sesión o registro** indica una operación previa a la sesión que requiere protección del backend. Si se nombran roles, el uso previsto exige sesión y autorización. **Por acordar** marca catálogos auxiliares cuya política de acceso debe confirmarse. La revisión `ed362fd` carece de controles efectivos para aplicar esta columna.
 
 | Método | Ruta | Uso | Entrada | Respuesta declarada | Acceso previsto |
 | --- | --- | --- | --- | --- | --- |
@@ -76,11 +78,11 @@ Como decisión del frontend, las rutas de imágenes relativas se resuelven desde
 
 ## Verificación y pendientes
 
-- **Código fuente.** Se verificaron las rutas, firmas de controladores, entidades, reglas en los servicios y configuración declarada en `3b3f209`.
+- **Código fuente.** Se verificaron las rutas, firmas de controladores, entidades, reglas en los servicios y configuración declarada en `ed362fd`.
 - **Pruebas simuladas.** La suite ejercita las 22 rutas, los métodos y cuerpos de las solicitudes, el transporte restringido, los adaptadores, las respuestas vacías y malformadas, los errores HTTP y la cancelación. Una lista vacía válida es `[]`; un cuerpo ausente al consultar un objeto o lista se rechaza. `DELETE 204` se conserva como `null`.
 - **HTTP local de pruebas.** Jasmine ejecuta el `fetch` del navegador contra respuestas JSON servidas por Karma. Un `200` de catálogo y otro de detalle prueban el flujo `interfaz → servicio → cliente HTTP → servidor de pruebas → adaptador`. Un `404` de detalle prueba que `ErrorHttp` entrega el estado y el detalle al consumidor. El estado real para un producto inexistente sigue por comprobar en Spring Boot.
 - **Servidor real.** No se arrancó Spring Boot ni se contactó PostgreSQL. La disponibilidad del servidor, los datos de sus catálogos, el formato de errores en ejecución y el origen real de imágenes siguen por comprobar.
-- **Siguiente integración.** Acordar con Benjamín una instancia aislada y autorizada. En esa instancia, verificar el catálogo público, ubicaciones, las relaciones, el formato real de la respuesta, los errores, CORS y el origen de imágenes con las interfaces del bloque 3.
+- **Siguiente integración.** En una instancia aislada y autorizada, verificar el catálogo público, las ubicaciones, las relaciones, el formato real de las respuestas y errores, CORS y el origen de las imágenes.
 - **Habilitación de flujos protegidos.** Confirmar el contrato de autenticación JWT, vencimiento, renovación y cierre de sesión. Verificar contraseñas codificadas, asignación de rol en el servidor y comprobación de pertenencia de cuentas, direcciones y ventas. Validar en el servidor el acceso total de `ADMIN`, la lectura de listado y detalle de productos y órdenes de `VENDEDOR`, y el acceso a la tienda y sus propios recursos de `CLIENTE`. `Venta.detalles` ya forma parte de los modelos que devuelve el listado. Confirmar en el entorno de prueba que esa respuesta se carga completa y expone solo los datos autorizados para el vendedor antes de usarla en la vista de detalle. Verificar además validación y consistencia del stock antes de habilitar ventas reales.
 
 ## Evidencia de integración para la evaluación
@@ -90,7 +92,7 @@ Como decisión del frontend, las rutas de imágenes relativas se resuelven desde
 - **Anexo 3.** La tabla de este contrato sirve como base para documentar método, ruta, descripción, entradas, respuestas y política de acceso. Completar la clasificación pública o privada, el requisito de autenticación y los roles con la política que se verifique en el servidor.
 - **Anexo 4.** El manual final requiere el entorno, la instalación, la configuración y los pasos de registro, acceso y uso. Documentar las funciones que pueda ejecutar cada rol con capturas de ChileGol, numeradas, tituladas, con nota y borde negro de 1 px.
 
-## Consumo en las interfaces del bloque 3
+## Consumo REST en las interfaces
 
 - `Home`, `Products`, `Categories` y `ProductDetail` usan el listado, los catálogos y el detalle. Si se seleccionan ambos filtros, se solicita la categoría y se aplica el ID de equipo sobre esa respuesta. La búsqueda se aplica a los resultados. Las imágenes HTTP(S) conservan su URL y las rutas relativas se resuelven desde el origen de la API. El respaldo local se usa ante ausencia, valor inválido o error de carga. No hay carga de archivos.
 - El carrito API conserva ID y cantidad. Al abrir carrito o checkout, consulta `GET /productos` y cruza los IDs para informar precios, stock y productos ausentes sin depender del estado devuelto por una consulta individual. El carrito demo conserva su clave y la recuperación de datos previos. Las líneas sin stock suficiente impiden continuar.
@@ -99,13 +101,13 @@ Como decisión del frontend, las rutas de imágenes relativas se resuelven desde
 - El checkout usa la dirección del comprador y los catálogos de estado, envío y pago. El frontend busca el nombre `Pendiente` en lugar de fijar un ID. Falta que el backend confirme ese estado inicial o lo determine en el servidor. Se comprueban precio y stock antes de registrar. El total definitivo y el identificador provienen de la respuesta de la venta. El frontend bloquea envíos concurrentes y conserva el carrito si falla el POST. La API inspeccionada registra una venta y no confirma un pago bancario. Ante un resultado incierto por pérdida de conexión, falta un contrato de idempotencia o consulta que permita reintentar con seguridad.
 - El historial del comprador solo consulta `ventas/usuario/{idUsuario}` con el ID de la sesión entregada al componente. Reutiliza el detalle del listado, al igual que el panel. Activarlo en modo API exige que el backend verifique la titularidad y que el vendedor reciba únicamente los campos autorizados.
 
-## Autenticación y sesión del bloque 4
+## Autenticación y sesión
 
-La consulta de solo lectura de las ramas locales y remotas confirmó `3b3f209` en `main` y `backend`. El código mantiene el login que compara contraseñas directamente, el CORS abierto de los controladores y las consultas de ventas por ID de usuario sin comprobación de titularidad. El bloque 4 dejó preparada la sesión en React con un proveedor abstracto. La aplicación omite ese proveedor hasta confirmar un backend y una instancia autorizados.
+Las ramas publicadas `main` y `backend` apuntan a `ed362fd`. El código mantiene el login que compara contraseñas directamente, el CORS abierto de los controladores y las consultas de ventas por ID de usuario sin comprobación de titularidad. La sesión de React admite un proveedor abstracto. La aplicación omite ese proveedor hasta confirmar un backend y una instancia autorizados.
 
 ### Interfaz interna del frontend
 
-El futuro adaptador implementará `restaurar({ signal })`, `iniciar(credenciales, { signal })` y `cerrar({ signal })`. Estos son métodos JavaScript, no rutas ni formatos de respuesta del backend. `restaurar` devuelve `null` si el servidor confirma que no hay sesión. Una identidad válida expone internamente `id`, `nombre`, `rol` e `idDirecciones` cuando el servidor haya confirmado dichas direcciones. El frontend conserva esos campos en memoria y deja el transporte y la persistencia de credenciales al contrato de autenticación que apruebe el equipo. `ErrorSesion` permite al adaptador distinguir expiración, revocación e identidad inválida cuando el servidor proporcione esa distinción.
+El futuro adaptador implementará `restaurar({ signal })`, `iniciar(credenciales, { signal })` y `cerrar({ signal })`. Estos son métodos JavaScript, no rutas ni formatos de respuesta del backend. `restaurar` devuelve `null` si el servidor confirma que no hay sesión. Una identidad válida expone internamente `id`, `nombre`, `rol` e `idDirecciones` cuando el servidor haya confirmado dichas direcciones. El frontend conserva esos campos en memoria y deja el transporte y la persistencia de credenciales al contrato de autenticación que se verifique en el servidor. `ErrorSesion` permite al adaptador distinguir expiración, revocación e identidad inválida cuando el servidor proporcione esa distinción.
 
 | Resultado | Comportamiento del frontend |
 | --- | --- |
@@ -123,7 +125,7 @@ La guarda de transporte deniega por defecto las operaciones que carecen de regla
 
 1. Crear un adaptador de autenticación cuando se publiquen las operaciones de inicio, comprobación de identidad, renovación y cierre, con respuestas y semántica `401` y `403` verificadas. Si usa cookies HttpOnly, aplicar las reglas confirmadas de origen, credenciales y CSRF. Si usa Bearer, aplicar el mecanismo de transporte, vencimiento y renovación confirmado. No usar el login anterior como sesión segura.
 2. En `src/App.jsx`, entregar ese adaptador a `useSesionApi` y usar su identidad para `MainLayout`, el panel y las guardas de cuenta. Conectar `AdminProductsApi`, `UsuariosApi`, `AdminOrders`, `MisCompras` y `Checkout` solo después de comprobar identidad y permisos. Cargar direcciones de la cuenta mediante el contrato real para construir el comprador. El registro público requerirá su propio transporte aprobado, con rol asignado en el servidor.
-3. Usar `sesionApi.proteger(transporteAutorizado)` como `solicitarRestringido` de `crearServiciosRest` cuando se confirmen las operaciones privadas. El transporte concreto debe seguir reutilizando `src/services/api.js`. Confirmar el método de renovación y coordinar una única renovación en curso si el contrato la necesita. Antes de habilitar el POST de ventas, confirmar la política de idempotencia o recuperación ante resultados inciertos.
+3. Usar `sesionApi.proteger(transporteAutorizado)` como `solicitarRestringido` de `crearServiciosRest` cuando se confirmen las operaciones privadas. El transporte concreto debe seguir reutilizando `src/services/api.js`. Confirmar el método de renovación y mantener una única renovación en curso si el contrato la necesita. Antes de habilitar el POST de ventas, confirmar la política de idempotencia o recuperación ante resultados inciertos.
 4. Repetir en Spring Boot las pruebas de recarga, caducidad, revocación, cierre, roles, titularidad y CORS. Registrar en Swagger las operaciones efectivas y capturar su evidencia sin exponer credenciales.
 
 ### Entorno de integración aislado

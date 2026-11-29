@@ -1,10 +1,10 @@
 # ChileGol Store · Frontend EV3
 
-Tienda de camisetas del fútbol chileno desarrollada con React, Vite, Atomic Design y React Hook Form. EV3 continúa el frontend de EP2. El catálogo, las cuentas y el carrito funcionan con datos locales mientras el equipo prepara la integración con el backend.
+Tienda de camisetas del fútbol chileno desarrollada con React, Vite, Atomic Design y React Hook Form. EV3 continúa el frontend de EP2. El modo demostración usa datos locales. El modo API consulta el catálogo y las ubicaciones mediante REST.
 
 Proyecto de la asignatura Desarrollo Fullstack II, Duoc UC.
 
-## Integrantes
+## Autoría académica
 
 1. Vicente Saez
 2. Benjamín Pizarro
@@ -32,9 +32,11 @@ Abre la dirección que imprime Vite. La aplicación se sirve bajo `/chilegol-sto
 
 | Correo | Contraseña | Rol | Puede |
 | --- | --- | --- | --- |
-| admin@duoc.cl | 1234 | Administrador | Todo el panel: productos y usuarios |
-| vendedor@duoc.cl | 1234 | Vendedor | Ver el panel y el listado de productos, sin modificar |
-| cliente@gmail.com | 1234 | Cliente | Comprar en la tienda (no entra al panel) |
+| admin@duoc.cl | 1234 | Administrador | Resumen, gestión de productos y usuarios, listado y detalle de órdenes y acceso a la tienda |
+| vendedor@duoc.cl | 1234 | Vendedor | Consulta de listados y detalles de productos y órdenes |
+| cliente@gmail.com | 1234 | Cliente | Tienda, compra simulada e historial propio |
+
+El inicio de sesión demo dirige al administrador al resumen, al vendedor al listado de productos y al cliente a la tienda o a la compra que motivó el acceso. **Cerrar sesión** está disponible en la navegación de la tienda y en el panel.
 
 ## Rutas
 
@@ -43,12 +45,14 @@ Abre la dirección que imprime Vite. La aplicación se sirve bajo `/chilegol-sto
 | `/` | Inicio |
 | `/productos`, `/products/:id` | Catálogo y detalle |
 | `/categorias` | Productos por categoría |
-| `/carrito`, `/checkout`, `/pago-exitoso` | Compra |
+| `/carrito`, `/checkout`, `/pago-exitoso` | Carrito, revisión y confirmación de compra. La confirmación de venta está disponible en demostración. |
+| `/mis-compras/:id?` | Historial y detalle propios en demostración |
 | `/nosotros`, `/contacto` | Información y formulario de contacto |
 | `/login`, `/registro` | Cuenta de usuario |
-| `/admin` | Panel: resumen y stock crítico |
-| `/admin/productos` | CRUD de productos (`?nuevo` o `?editar=ID` abre el formulario) |
-| `/admin/usuarios` | CRUD de usuarios (solo Administrador) |
+| `/admin` | Resumen y stock crítico para el administrador en demostración |
+| `/admin/productos`, `/admin/productos/:id` | Listado y detalle para administrador y vendedor en demostración. El formulario `?nuevo` o `?editar=ID` requiere rol administrador. |
+| `/admin/usuarios` | Gestión de usuarios para el administrador en demostración |
+| `/admin/ordenes/:id?` | Listado y detalle de órdenes para administrador y vendedor en demostración |
 
 ## Estructura
 
@@ -100,4 +104,5 @@ Son las mismas de la versión 1 (`src/utils/validaciones.js`), aplicadas con rea
 ## Documentos
 
 - [Estado de EV3, verificaciones y tareas pendientes](docs/ESTADO_EV3.md)
+- [Contrato REST, alcance de seguridad y verificación pendiente](docs/CONTRATO_BACKEND_EV3.md)
 - [Informe histórico de las 10 pruebas de EP2](docs/Cobertura_Testing.md)

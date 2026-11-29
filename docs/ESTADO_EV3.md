@@ -9,9 +9,6 @@ Asignatura: Desarrollo Fullstack II.
 Institución: Duoc UC.
 Evaluación: 3.
 
-Frontend: Vicente.
-Backend: Benjamín.
-
 Repositorio:
 https://github.com/vsaezm/chilegol-store-frontend
 
@@ -27,18 +24,16 @@ Rama de desarrollo: ev3-frontend.
 - [x] Crear rama ev3-frontend.
 - [x] Adaptar configuración de Vite.
 - [x] Recuperar imágenes en el navegador local.
-- [x] Auditar código mediante Codex.
 - [x] Corregir configuración de Karma.
 - [x] Implementar cliente HTTP.
 - [x] Crear archivo .env.example.
 - [x] Actualizar .gitignore.
 - [x] Implementar ocho pruebas HTTP nuevas.
 - [x] Ejecutar 18 pruebas exitosamente.
-- [x] Publicar los cuatro primeros commits de EV3 en GitHub. La referencia de partida confirmada fue `5c7a10e`.
-- [x] Completar el paso 16 y verificar las imágenes en la compilación de producción local.
+- [x] Verificar las imágenes en la compilación de producción local.
 - [x] Recuperar el carrito ante datos inválidos y actualizar la guía de ejecución.
 - [x] Verificar el código local del backend y documentar las 22 operaciones REST.
-- [x] Implementar y probar los servicios REST y adaptadores del bloque 1.
+- [x] Implementar y probar los servicios REST y adaptadores del cliente REST.
 - [x] Revisar la pauta oficial completa y sus cuatro anexos y comprobar el transporte REST con HTTP local de pruebas.
 - [x] Centralizar permisos y verificar restricciones, listado y detalle de órdenes en modo demostración.
 - [x] Integrar las interfaces públicas con el cliente REST y verificar los flujos protegidos con un transporte simulado.
@@ -58,11 +53,11 @@ feat(frontend): implementar cliente HTTP y pruebas unitarias de API
 5c7a10e
 docs(ev3): documentar instrucciones y estado del frontend
 
-`8e31ef6` — Normalizar las rutas de imágenes y agregar pruebas unitarias (paso 16).
+`8e31ef6` — Normalizar las rutas de imágenes y agregar pruebas unitarias.
 
 `3de3a0d` — Recuperar los datos del carrito ante errores de almacenamiento.
 
-`9d26598` — Agregar los servicios REST, los adaptadores y las pruebas del bloque 1.
+`9d26598` — Agregar los servicios REST, los adaptadores y las pruebas del cliente REST.
 
 `09bb6ee` — Restringir el acceso por rol y consultar órdenes en modo demostración.
 
@@ -70,24 +65,24 @@ docs(ev3): documentar instrucciones y estado del frontend
 
 `7918ab5` — Centralizar la sesión API y restringir las operaciones privadas.
 
-## Paso 16 · Imágenes de la tienda
+## Normalización de imágenes
 
 - En `src/data/products.js`, `resolverImagen` combina la base de Vite con el nombre de archivo. Acepta las rutas guardadas con `images/`, `public/images/` y `tienda_ropa/`, incluso con consulta, fragmento o la ñ ya codificada. Al crear o editar un producto se guarda el nombre codificado. Consultarlo conserva los datos existentes.
 - El selector ofrece las ocho imágenes de las camisetas iniciales. Cuatro nombres antiguos que ofrecía EP2 carecían de archivo. Si aparecen en datos guardados, se muestra la camiseta actual de Colo-Colo, U. de Chile, U. Católica o Cobreloa, según el equipo. El bloque de las ocho camisetas coincide con el de `5c7a10e`, incluidos precios, stock y descripciones.
 - `ProductCard.jsx`, `ProductForm.jsx`, `Home.jsx`, `Cart.jsx`, `ProductDetail.jsx` y `AdminProducts.jsx` usan el mismo resolvedor. El átomo `src/components/atoms/Image.jsx` muestra `sin-imagen.svg` si falla la carga y evita reintentar el propio respaldo.
 - `karma.conf.cjs` sirve las imágenes bajo una subruta de prueba. `src/test/services/imagenes.spec.js`, `src/test/molecules/ProductCard.spec.js` y `src/test/pages/App.spec.js` cubren la normalización, el respaldo y la navegación entre detalle y carrito con datos antiguos.
 
-## Verificación del paso 16
+## Verificación de imágenes
 
 | Ejecución | Jasmine/Karma | Sentencias | Ramas | Funciones | Líneas |
 | --- | --- | --- | --- | --- | --- |
 | 26/11, cliente HTTP | 18/18 | 51.22% (209/408) | 46.10% (142/308) | 52.94% (63/119) | 57.01% (195/342) |
 | 26/11, 18:33:46, correcciones manuales | 26/26 | 51.69% (213/412) | 47.48% (151/318) | 52.94% (63/119) | 57.34% (199/347) |
-| 28/11, paso 16 completo | 30/30 | 44.44% (260/585) | 39.06% (168/430) | 41.14% (79/192) | 48.49% (241/497) |
+| 28/11, normalización de imágenes | 30/30 | 44.44% (260/585) | 39.06% (168/430) | 41.14% (79/192) | 48.49% (241/497) |
 
 La prueba que monta `App` incorpora al informe las páginas importadas por el enrutador. Esto amplía la cantidad de líneas medidas. Las 30 pruebas pasaron en Edge Headless y Karma terminó sin avisos 404 de imágenes.
 
-La compilación del 26/11 registró 69 módulos y 323 ms. Para el paso 16, `npm run build` terminó correctamente con Vite 8.3.4, 59 módulos y 313 ms. Los 11 archivos de `dist/images` coinciden por nombre y SHA-256 con `public/images`.
+La compilación del 26/11 registró 69 módulos y 323 ms. En la comprobación de imágenes, `npm run build` terminó correctamente con Vite 8.3.4, 59 módulos y 313 ms. Los 11 archivos de `dist/images` coinciden por nombre y SHA-256 con `public/images`.
 
 En la vista previa local de producción bajo `/chilegol-store-frontend/`, se revisaron visualmente el inicio, el catálogo, el detalle, el carrito, la tabla administrativa y la vista previa del formulario. Edge cargó las ocho fotos del catálogo y mostró la camiseta de Unión Española a partir de una ruta antigua. También se comprobó el respaldo con el campo vacío y con un archivo inexistente.
 
@@ -105,7 +100,7 @@ Después de la corrección, pasaron las 34 pruebas en Edge Headless. La cobertur
 - La única llamada a `fetch` de la aplicación está en `src/services/api.js`. Sus pruebas cubren errores HTTP, errores de red, JSON inválido, respuestas vacías y cancelación. Las pantallas actuales leen los datos locales de forma síncrona. Sus estados de carga y sus mensajes de error de servidor se implementarán con cada integración real.
 - `npm run lint` pasó tras retirar dos importaciones de React sin uso en `Home.jsx` y `AdminUser.jsx`. La verificación final del 28/11 dio 34/34 pruebas aprobadas, 60 módulos compilados en 658 ms y 11/11 imágenes servidas con HTTP 200 y el tipo de imagen correcto.
 
-## Bloque 1 · Servicios REST y adaptadores
+## Servicios REST y adaptadores
 
 - Se verificó el backend local en `main`, commit `3b3f209`. El [contrato REST](CONTRATO_BACKEND_EV3.md) registra las 22 operaciones, sus modelos, los cuerpos esperados y los límites observados en el código.
 - `src/services/rest.js` reutiliza `src/services/api.js` y agrupa productos, usuarios, ventas y catálogos. `.env.example` incluye `http://localhost:8081/api/v1` como URL local esperada. Las pantallas siguen usando el catálogo y los flujos de demostración.
@@ -133,14 +128,14 @@ Se revisaron las diez páginas de la pauta, las tres páginas del Anexo 1 y los 
 | --- | --- | --- |
 | IE3.1.1 / IE3.1.2 · Backend, datos y lógica (8% / 12%) | Entidades y lógica de ventas revisadas en el código. | Verificar en un entorno aislado la conexión, las relaciones y la lógica de negocio. El Anexo 1 menciona MySQL, Oracle Cloud y Firebase. Confirmar con el docente si el PostgreSQL de ChileGol se acepta para la entrega. |
 | IE3.2.1 / IE3.2.3 · API REST, CRUD y Swagger (8% / 12%) | 22 operaciones versionadas verificadas en el código. Productos declara las cuatro operaciones CRUD. | Abrir Swagger en el entorno de prueba y verificar las operaciones requeridas, incluidas las escrituras autorizadas. |
-| IE3.2.2 / IE3.2.4 · Integración REST y flujo de datos (6% / 10%) | Lecturas públicas verificadas con HTTP local. El bloque 4 probó con `fetch` simulado el control de solicitudes restringidas, `401`, `403` y la ausencia de reintento de ventas. | Repetir la integración y sus capturas contra Spring Boot en una instancia aislada. Los flujos protegidos requieren autorización efectiva. |
+| IE3.2.2 / IE3.2.4 · Integración REST y flujo de datos (6% / 10%) | Lecturas públicas verificadas con HTTP local. La suite de sesión cubrió con `fetch` simulado el control de solicitudes restringidas, `401`, `403` y la ausencia de reintento de ventas. | Repetir la integración y sus capturas contra Spring Boot en una instancia aislada. Los flujos protegidos requieren autorización efectiva. |
 | IE3.3.1 / IE3.3.4 · JWT y roles en backend (6% / 10%) | El código revisado devuelve un usuario en el login. | Verificar JWT real, su generación, validación y renovación segura, y la autorización de los recursos por rol. |
 | IE3.3.2 / IE3.3.5 · Sesión segura del frontend (6% / 8%) | Ciclo central de sesión, restauración al volver a montar, expiración, revocación y cierre verificados con un proveedor simulado. En la demo se comprobó la recarga local en Edge. | Conectar el contrato seguro y comprobar persistencia tras recarga, expiración, renovación y cierre de sesión contra Spring Boot. |
-| IE3.3.3 / IE3.3.6 · Restricciones del frontend (6% / 8%) | Guardas, menú, formularios y acciones verificados en demostración. Pruebas del bloque 4 cubren verificación previa al montaje, roles, titularidad e incompatibilidad de sesión y carrito demo con la API. | Repetir los casos con sesiones verificadas por el backend y comprobar que el servidor también deniega las solicitudes no autorizadas. |
+| IE3.3.3 / IE3.3.6 · Restricciones del frontend (6% / 8%) | Guardas, menú, formularios y acciones verificados en demostración. Pruebas de sesión cubren verificación previa al montaje, roles, titularidad e incompatibilidad de sesión y carrito demo con la API. | Repetir los casos con sesiones verificadas por el backend y comprobar que el servidor también deniega las solicitudes no autorizadas. |
 
 Para la entrega final faltan preparar los enlaces públicos y los archivos comprimidos de ambos proyectos, completar el ERS, el documento de integración, la tabla de APIs y el manual con capturas de los flujos reales. El Anexo 1 contempla 15 minutos de presentación y 5 minutos de preguntas. Las plantillas oficiales aportan la estructura de la evidencia. El [contrato REST](CONTRATO_BACKEND_EV3.md) recopila los datos específicos de ChileGol disponibles para completarla.
 
-## Bloque 2 · Permisos, productos y órdenes
+## Permisos, productos y órdenes
 
 ### Auditoría y cambios
 
@@ -165,11 +160,11 @@ Para la entrega final faltan preparar los enlaces públicos y los archivos compr
 
 El controlador `VentaController` devuelve `List<Venta>` en `GET /api/v1/ventas` y `Venta.detalles` contiene las líneas de cada orden. La pantalla usa `ventas.listar` y selecciona el identificador de la ruta dentro del resultado. Al abrir el detalle desde un enlace directo o después de recargar, se vuelve a consultar el listado. Las líneas conservan el precio unitario histórico. El total proviene de la orden y los subtotales de la multiplicación de cantidad por precio unitario.
 
-`src/services/ventasDemo.js` inyecta un transporte de lectura en memoria con datos ficticios. Las respuestas pasan por `crearServiciosRest` y los adaptadores del bloque 1. El panel indica «Modo demostración». Las pruebas de error inyectan por separado el cliente HTTP con `fetch` simulado y confirman que un fallo se muestra sin recurrir a las órdenes de demostración. La aplicación sigue sin utilizar el backend para datos privados.
+`src/services/ventasDemo.js` inyecta un transporte de lectura en memoria con datos ficticios. Las respuestas pasan por `crearServiciosRest` y los adaptadores del cliente REST. El panel indica «Modo demostración». Las pruebas de error inyectan por separado el cliente HTTP con `fetch` simulado y confirman que un fallo se muestra sin recurrir a las órdenes de demostración. La aplicación sigue sin utilizar el backend para datos privados.
 
 Las guardas y la sesión local demuestran IE3.3.3 y preparan la explicación de IE3.3.6. La sesión se guarda localmente para probar la recarga. Spring Security, JWT y los controles del servidor siguen pendientes para autorizar datos reales. El modelo incluye datos de usuario y dirección. Antes de habilitar el listado, se debe verificar qué campos está autorizado a recibir el vendedor.
 
-### Verificación del bloque 2
+### Verificación del panel de demostración
 
 Pasaron 89/89 pruebas en Edge Headless, incluidas las 69 previas y 20 nuevas. La primera ejecución encontró tres fallos en los nuevos recorridos. Se ajustaron los enlaces de los listados para identificar cada detalle y la ejecución final terminó sin fallos. La revisión visual también detectó un aviso de acceso indebido después de un login válido de vendedor. Se corrigió y se agregó una comprobación al recorrido de login. ESLint pasó. Vite 8.3.4 compiló 68 módulos en 308 ms.
 
@@ -179,7 +174,7 @@ Pasaron 89/89 pruebas en Edge Headless, incluidas las 69 previas y 20 nuevas. La
 
 Edge `157.0.4341.60` verificó la compilación local a 1280 × 800 y 390 × 844. Se probaron los tres inicios de sesión, los enlaces de detalle, la recarga de una orden, los accesos directos restringidos y el cierre de sesión. El [documento de evidencias](evidencias/bloque-2/index.html) incluye 12 figuras con título, imagen, nota y borde negro de 1 px, según el Anexo 4. Las cuentas de las capturas y las órdenes son ficticias.
 
-## Bloque 3 · Integración de interfaces
+## Integración de interfaces
 
 | Flujo | Resultado verificado | Condición pendiente |
 | --- | --- | --- |
@@ -202,17 +197,17 @@ Jasmine/Karma ejecutó **105/105 pruebas en Edge Headless**, incluidas las 89 pr
 
 ### Backend y evaluación
 
-Las ramas remotas `main` y `backend` de Benjamín apuntan a `3b3f209`, igual que la copia local. La revisión del código sigue sin encontrar Spring Security ni JWT. No se inició Spring Boot, no se contactó Neon y no se ejecutaron pruebas contra una instancia real. El repositorio declara Java 21 y Maven Wrapper, y la terminal seleccionaba Java 8 al consultar `java -version`. Sobre una URL activa de pruebas y su base aislada, «No tengo información segura sobre esto».
+El backend publicado se inspeccionó por código. La ejecución de Spring Boot y la validación con una base de pruebas aislada siguen pendientes.
 
 IE3.2.2 queda implementado en las interfaces de lectura y verificado con HTTP de pruebas. IE3.2.4 tiene flujo documentado de solicitud, respuesta, adaptación y presentación, incluidos éxito y error. En Edge `157.0.4341.60` se verificaron por separado las compilaciones de API y demostración. El servidor HTTP local, en un origen distinto, recibió 14 solicitudes `GET` de catálogo, ubicación y verificación de carrito. Se comprobó un `503` y la recuperación con reintento. El [documento de evidencias](evidencias/bloque-3/index.html) contiene 10 figuras revisadas con datos ficticios y borde negro de 1 px. Falta repetir las pruebas y las capturas de integración con Spring Boot.
 
-## Bloque 4 · Autenticación y autorización
+## Autenticación y autorización
 
 `src/services/sesionApi.js` mantiene en memoria una identidad normalizada. El futuro proveedor se conecta con `useSesionApi`. `LoginApi` y `AccesoApi` consumen el mismo estado y distinguen comprobación inicial, sesión ausente, autenticación, cierre, identidad inválida o revocada, expiración confirmada, acceso denegado y error de comunicación. Las páginas privadas esperan una identidad antes de montarse. La demo conserva la sesión local para sus propias vistas. Cambiar de modo remonta la aplicación y recupera únicamente su propio carrito y tipo de sesión.
 
 `src/services/permisosApi.js` usa el mapa de permisos existente para controlar las operaciones privadas. Usuario y dirección deben corresponder a la identidad verificada para registrar una venta. El historial se limita al identificador del comprador. La guarda conserva la sesión ante `403`, fallos de red y cancelaciones. Invalida tras un `401` de una solicitud privada vigente. El cierre oculta la identidad y cancela solicitudes en curso. Una respuesta tardía de una sesión anterior queda descartada. Los envíos de venta se ejecutan una vez y requieren decisión explícita para reintentar.
 
-Las consultas de solo lectura confirmaron que `main` y `backend` de GitHub siguen en `3b3f209`. La copia local está en ese commit. El login backend todavía compara contraseñas directamente y carece de Spring Security, JWT, restauración verificada, renovación y cierre. Los controladores usan CORS abierto. No se encontró una instancia local de integración verificada ni se inició Spring Boot ni se contactó Neon. La aplicación mantiene bloqueados los datos y operaciones privadas reales. La URL y el contrato de un backend autenticado siguen pendientes. «No tengo información segura sobre esto».
+Las ramas publicadas main y backend apuntan a `ed362fd`. La revisión conserva las 22 operaciones REST y no encontró Spring Security, JWT ni autorización efectiva por rol y titularidad. El login devuelve un usuario y el frontend mantiene cerradas las operaciones privadas del modo API. La URL activa y el contrato de autenticación siguen pendientes. No tengo información segura sobre esto.
 
 ### Pruebas y cobertura
 
@@ -222,7 +217,7 @@ Pasaron **127/127 pruebas** en Edge Headless, incluidas las 105 previas y 22 nue
 | --- | --- | --- | --- |
 | 76.01% (903/1188) | 73.04% (813/1113) | 79.94% (311/389) | 79.41% (787/991) |
 
-Las [seis figuras del bloque 4](evidencias/bloque-4/index.html) muestran el bloqueo API con sesión demo presente, la recarga y el cierre de sesión de demostración, y la guarda en espera y la denegación en una prueba de componente. Se verificaron en Edge `157.0.4341.60`. Junto con los bloques 2 y 3 hay 28 figuras. Las capturas distinguen demostración, pruebas de componente e interfaces API cerradas. La evidencia real de Spring Boot sigue pendiente.
+Las [seis figuras de sesión](evidencias/bloque-4/index.html) muestran el bloqueo API con sesión demo presente, la recarga y el cierre de sesión de demostración, y la guarda en espera y la denegación en una prueba de componente. Se verificaron en Edge `157.0.4341.60`. El conjunto de evidencias reúne 28 figuras. Las capturas distinguen demostración, pruebas de componente e interfaces API cerradas. La evidencia real de Spring Boot sigue pendiente.
 
 ## Modelo conceptual de datos
 
@@ -263,20 +258,25 @@ Los atributos, tipos y endpoints revisados en el código local se detallan en el
 - [ ] Integrar detalles de venta.
 - [ ] Integrar panel administrativo.
 - [ ] Ejecutar pruebas de integración.
-- [ ] Preparar entrega final.
+- [ ] Acreditar la integración real antes de cerrar la entrega.
 
 ## Problemas conocidos
 
 - Node.js 24.22.0 emite `DEP0060` durante las pruebas. Karma 6.4.4 utiliza `http-proxy` 1.18.1 para servir su proxy y esa dependencia llama a `util._extend`. Las versiones figuran en el árbol local de npm.
 - La tienda de demostración usa el catálogo local de EP2. El modo API consulta los datos públicos de la base configurada. Las pruebas de red usan respuestas simuladas o servidores HTTP locales de pruebas y quedan pendientes las pruebas contra Spring Boot.
 
-- ## Alcance de la validación
+## Alcance de la validación
 
 El frontend cuenta con servicios REST, gestión centralizada
 de sesiones, protección de rutas y restricciones según roles.
 
 Las funcionalidades fueron verificadas mediante 127 pruebas
 automatizadas, pruebas HTTP locales y evidencias visuales.
+
+La verificación de cierre del 29/11/2026 aprobó las 127 pruebas en
+Edge Headless, ESLint y la compilación de Vite. Jasmine/Karma
+registró 76,01 % de sentencias, 73,04 % de ramas, 79,94 % de
+funciones y 79,41 % de líneas.
 
 La validación integral contra Spring Boot, incluyendo
 autenticación JWT y autorización efectiva del servidor,

@@ -8,10 +8,6 @@ Proyecto académico de Desarrollo Fullstack II de Duoc UC.
 ChileGol Store es una tienda virtual de camisetas
 de clubes del fútbol chileno.
 
-Responsabilidades:
-- Vicente: frontend.
-- Benjamín: backend.
-
 El proyecto continúa el frontend React desarrollado
 durante la Evaluación 2.
 
