@@ -191,11 +191,11 @@ Edge `157.0.4341.60` verificó la compilación local a 1280 × 800 y 390 × 844.
 
 ### Pruebas y cobertura
 
-Jasmine/Karma ejecutó **105/105 pruebas en Edge Headless**, incluidas las 89 previas y 16 nuevas. Los ensayos unitarios cubren el cliente, almacenamiento y adaptadores. Los ensayos de componentes verifican filtros, imágenes, carrito, CRUD, usuarios, dirección, checkout e historial. Los flujos privados usan `fetch` simulado. Los ensayos HTTP de Karma usan `fetch` del navegador contra un servidor local de pruebas e incluyen el recorrido de inicio a detalle. ESLint y `git diff --check` pasaron. Vite 8.3.4 compiló 78 módulos en 519 ms.
+Jasmine/Karma ejecutó **105/105 pruebas en Edge Headless**, incluidas las 89 previas y 16 nuevas. Los ensayos unitarios cubren el cliente, almacenamiento y adaptadores. Los ensayos de componentes verifican filtros, imágenes, carrito, CRUD, usuarios, dirección, checkout e historial. Los flujos privados usan `fetch` simulado. Los ensayos HTTP de Karma usan `fetch` del navegador contra un servidor local de pruebas e incluyen el recorrido de inicio a detalle. La verificación final de checkout cubre que los controles sigan deshabilitados durante el registro aunque llegue un segundo envío, y que vuelvan a activarse si falla la venta. ESLint y `git diff --check` pasaron. Vite 8.3.4 compiló 78 módulos en 318 ms.
 
 | Sentencias | Ramas | Funciones | Líneas |
 | --- | --- | --- | --- |
-| 73.49% (782/1064) | 71.31% (706/990) | 78.17% (283/362) | 77.02% (684/888) |
+| 73.57% (785/1067) | 71.31% (706/990) | 78.17% (283/362) | 77.10% (687/891) |
 
 ### Backend y evaluación
 

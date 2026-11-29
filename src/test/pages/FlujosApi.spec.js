@@ -1,4 +1,4 @@
-import { fireEvent, render, screen, waitFor, within } from '@testing-library/react';
+import { act, fireEvent, render, screen, waitFor, within } from '@testing-library/react';
 import { MemoryRouter, Route, Routes } from 'react-router-dom';
 import { crearClienteApi } from '../../services/api';
 import { crearServiciosRest } from '../../services/rest';
@@ -165,7 +165,9 @@ describe('Flujos REST con transporte simulado', () => {
     await waitFor(() => {
       if (!confirmar) throw new Error('Aún no se ha enviado la orden.');
     });
-    fireEvent.submit(form);
+    await act(async () => { fireEvent.submit(form); });
+    expect(screen.getByRole('button', { name: 'Registrando…' }).disabled).toBeTrue();
+    expect(screen.getByLabelText('Dirección de envío').disabled).toBeTrue();
     expect(vaciar).not.toHaveBeenCalled();
     confirmar(json({ idVenta: 99, fecha: venta.fecha, total: 27500 }, 201));
     expect(await screen.findByRole('heading', { name: 'Venta registrada' })).toBeTruthy();
@@ -184,6 +186,7 @@ describe('Flujos REST con transporte simulado', () => {
     abrirCheckout(vaciar);
     await completarCheckout();
     expect(await screen.findByText(/Tu carrito se conservó/)).toBeTruthy();
+    expect(screen.getByRole('button', { name: 'Registrar venta' }).disabled).toBeFalse();
     expect(screen.getByText('2 × Producto existente · $24.000')).toBeTruthy();
     expect(vaciar).not.toHaveBeenCalled();
   });

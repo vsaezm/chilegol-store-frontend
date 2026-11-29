@@ -13,8 +13,9 @@ import { formatearPrecio } from '../utils/formato';
 export default function Checkout({ carrito, usuario, servicios, onVaciarCarrito, verificarCarrito, demo = false }) {
   const navigate = useNavigate();
   const enCurso = useRef(false);
+  const [procesando, setProcesando] = useState(false);
   const [error, setError] = useState('');
-  const { register, handleSubmit, control, formState: { isSubmitting } } = useForm({
+  const { register, handleSubmit, control } = useForm({
     defaultValues: { direccion: '', envio: '', pago: '' },
   });
   const envioId = useWatch({ control, name: 'envio' });
@@ -38,6 +39,7 @@ export default function Checkout({ carrito, usuario, servicios, onVaciarCarrito,
       return;
     }
     enCurso.current = true;
+    setProcesando(true);
     setError('');
     try {
       const vigentes = verificarCarrito ? await verificarCarrito(carrito) : combinarCarrito(
@@ -57,6 +59,7 @@ export default function Checkout({ carrito, usuario, servicios, onVaciarCarrito,
       setError('No se pudo confirmar la venta. Tu carrito se conservó. Revisa el historial antes de reintentar.');
     } finally {
       enCurso.current = false;
+      setProcesando(false);
     }
   };
 
@@ -79,17 +82,17 @@ export default function Checkout({ carrito, usuario, servicios, onVaciarCarrito,
                   <div className="formulario__cuerpo">
                     <p>Cliente: {usuario.nombre}</p>
                     <FormGroup id="compra-direccion" label="Dirección de envío">
-                      <Input as="select" required {...register('direccion')}><option value="">Selecciona una dirección</option>
+                      <Input as="select" required disabled={procesando} {...register('direccion')}><option value="">Selecciona una dirección</option>
                         {direcciones.map((d) => <option key={d.id} value={d.id}>{d.calle} {d.numero}</option>)}
                       </Input>
                     </FormGroup>
                     <FormGroup id="compra-envio" label="Método de envío">
-                      <Input as="select" required {...register('envio')}><option value="">Selecciona un envío</option>
+                      <Input as="select" required disabled={procesando} {...register('envio')}><option value="">Selecciona un envío</option>
                         {envios.map((e) => <option key={e.id} value={e.id}>{e.nombre} · {formatearPrecio(e.costo)}</option>)}
                       </Input>
                     </FormGroup>
                     <FormGroup id="compra-pago" label="Método de pago">
-                      <Input as="select" required {...register('pago')}><option value="">Selecciona un método de pago</option>
+                      <Input as="select" required disabled={procesando} {...register('pago')}><option value="">Selecciona un método de pago</option>
                         {pagos.map((p) => <option key={p.id} value={p.id}>{p.nombre}</option>)}
                       </Input>
                     </FormGroup>
@@ -98,8 +101,8 @@ export default function Checkout({ carrito, usuario, servicios, onVaciarCarrito,
                     {error && <p className="aviso aviso--alerta" role="alert">{error}</p>}
                   </div>
                   <div className="formulario__pie">
-                    <Button type="submit" variant="principal" disabled={isSubmitting}>
-                      {isSubmitting ? 'Registrando…' : 'Registrar venta'}
+                    <Button type="submit" variant="principal" disabled={procesando}>
+                      {procesando ? 'Registrando…' : 'Registrar venta'}
                     </Button>
                   </div>
                 </form>
