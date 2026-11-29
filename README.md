@@ -75,7 +75,11 @@ Los productos y usuarios parten de `src/data/products.js` y `src/data/users.js`.
 
 `src/services/api.js` exporta `solicitarApi`, `crearClienteApi` y `ErrorHttp`. Las ocho pruebas HTTP interceptan `fetch` y se pueden ejecutar sin servidor.
 
-Para configurar la base REST local esperada, copia `.env.example` a `.env.local` y reinicia Vite. El ejemplo usa `http://localhost:8081/api/v1`. Las variables `VITE_` son públicas y se incorporan a la compilación. Las pantallas de este bloque usan los datos de demostración, por lo que la tienda puede ejecutarse sin esa configuración. Los contratos y requisitos para habilitar los flujos reales se detallan en [Contrato REST de EV3](docs/CONTRATO_BACKEND_EV3.md).
+La tienda inicia en modo demostración y conserva las ocho camisetas originales, las cuentas de prueba y la administración local. El checkout de demostración registra una orden simulada que aparece en **Mis compras** mientras la aplicación permanece abierta. Para el registro local usa datos ficticios. La aplicación asigna la clave pública de demostración.
+
+Para consultar una instancia de prueba autorizada, copia `.env.example` a `.env.local`, fija `VITE_MODO=api` y configura `VITE_API_URL` con la base REST, incluido `/api/v1`. El ejemplo local usa `http://localhost:8081/api/v1`. Reinicia Vite o vuelve a compilar. Con `VITE_MODO=demo` la tienda funciona con datos locales. Las variables `VITE_` se incorporan al código público.
+
+El modo API consulta destacados, catálogo, filtros, detalle de producto, precio y stock del carrito, regiones y comunas. Guarda los IDs y cantidades de su carrito en una clave separada. Si falla una consulta, verás el error y la opción de reintentar. La revisión local del backend no encontró JWT ni autorización por rol. La sesión, las escrituras, los datos privados, el registro API y la confirmación de ventas permanecen bloqueados en la aplicación conectada. Los contratos y las pruebas se detallan en [Contrato REST de EV3](docs/CONTRATO_BACKEND_EV3.md).
 
 ## Validaciones de los formularios
 

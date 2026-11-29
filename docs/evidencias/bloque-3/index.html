@@ -1,0 +1,72 @@
+<!doctype html>
+<html lang="es-CL">
+<head>
+  <meta charset="utf-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1">
+  <title>Integración REST de ChileGol Store</title>
+  <style>
+    body { margin: 0 auto; padding: 2rem 1rem; max-width: 72rem; color: #16231d; font: 1rem/1.5 system-ui, sans-serif; }
+    figure { margin: 2.5rem 0; break-inside: avoid; }
+    figcaption { margin-bottom: 0.5rem; }
+    img { display: block; max-width: 100%; height: auto; box-sizing: border-box; border: 1px solid #000; }
+    p { max-width: 78ch; }
+  </style>
+</head>
+<body>
+  <main>
+    <h1>Integración REST de ChileGol Store</h1>
+    <p>Bloque 3 de EV3. Evidencia para IE3.2.2 e IE3.2.4, organizada según los anexos 2 y 4. Capturas de Microsoft Edge con datos ficticios. Las figuras en modo API corresponden a respuestas HTTP de un servidor de pruebas local en un origen distinto al frontend. Las figuras de demostración corresponden al transporte local en memoria.</p>
+
+    <figure>
+      <figcaption><strong>Figura 1.</strong> Catálogo y filtros en modo API de pruebas</figcaption>
+      <img src="01-api-catalogo.png" alt="Catálogo de dos productos con filtros de categoría y equipo">
+      <p><strong>Nota.</strong> El navegador consulta <code>GET /api/v1/productos</code> y los catálogos de categorías y equipos. Al elegir un equipo, la vista usa <code>GET /api/v1/productos/equipo/{idEquipo}</code>.</p>
+    </figure>
+    <figure>
+      <figcaption><strong>Figura 2.</strong> Respuesta de detalle en modo API de pruebas</figcaption>
+      <img src="02-api-detalle.png" alt="Ficha de la camiseta con precio 35.990 y stock de tres unidades">
+      <p><strong>Nota.</strong> <code>GET /api/v1/productos/401</code> devuelve el precio y el stock. La ruta relativa de imagen se resuelve desde el origen del servidor de pruebas.</p>
+    </figure>
+    <figure>
+      <figcaption><strong>Figura 3.</strong> Resumen de carrito en modo API de pruebas</figcaption>
+      <img src="03-api-carrito.png" alt="Carrito con una camiseta cuyo precio se consulta en el catálogo HTTP">
+      <p><strong>Nota.</strong> El navegador almacena el ID y la cantidad de la línea. Al abrir el carrito consulta el catálogo antes de presentar el subtotal.</p>
+    </figure>
+    <figure>
+      <figcaption><strong>Figura 4.</strong> Checkout API pendiente de autenticación</figcaption>
+      <img src="04-api-checkout-bloqueado.png" alt="Resumen del pedido y mensaje de que el checkout requiere una sesión segura">
+      <p><strong>Nota.</strong> El modo API permite revisar el pedido. El registro de la venta sigue bloqueado y el carrito se conserva.</p>
+    </figure>
+    <figure>
+      <figcaption><strong>Figura 5.</strong> Error HTTP y reintento en el catálogo</figcaption>
+      <img src="05-api-error.png" alt="Mensaje de error de carga junto al botón Reintentar productos">
+      <p><strong>Nota.</strong> El servidor de pruebas respondió <code>503</code> al listado. La vista muestra el error y reintentar vuelve a mostrar los productos cuando llega un <code>200</code>.</p>
+    </figure>
+    <figure>
+      <figcaption><strong>Figura 6.</strong> Regiones y comunas en modo API de pruebas</figcaption>
+      <img src="06-api-ubicaciones.png" alt="Registro con las opciones Valparaíso y Quilpué y botón de registro deshabilitado">
+      <p><strong>Nota.</strong> El formulario consulta regiones y, al elegir una, solicita sus comunas. El registro permanece deshabilitado en modo API.</p>
+    </figure>
+    <figure>
+      <figcaption><strong>Figura 7.</strong> Checkout en modo demostración</figcaption>
+      <img src="07-demo-checkout.png" alt="Dirección ficticia, métodos, costo de envío y total informativo de una compra simulada">
+      <p><strong>Nota.</strong> El comprador selecciona su dirección, envío y método de pago antes de registrar la venta simulada.</p>
+    </figure>
+    <figure>
+      <figcaption><strong>Figura 8.</strong> Confirmación de venta de demostración</figcaption>
+      <img src="08-demo-confirmacion.png" alt="Venta simulada confirmada como orden 503 con total registrado">
+      <p><strong>Nota.</strong> La confirmación muestra el identificador y el total devueltos por el transporte en memoria. El carrito queda vacío después de esta respuesta.</p>
+    </figure>
+    <figure>
+      <figcaption><strong>Figura 9.</strong> Detalle en el historial de demostración</figcaption>
+      <img src="09-demo-historial.png" alt="Detalle de la orden ficticia en Mis compras con productos, subtotal y envío">
+      <p><strong>Nota.</strong> «Mis compras» consulta las órdenes de la cuenta demo. El detalle se selecciona de esa misma respuesta.</p>
+    </figure>
+    <figure>
+      <figcaption><strong>Figura 10.</strong> Detalle de producto en pantalla estrecha</figcaption>
+      <img src="10-api-detalle-movil.png" alt="Vista móvil del producto con imagen y datos apilados">
+      <p><strong>Nota.</strong> A 390 píxeles de ancho, la foto, el precio y la disponibilidad permanecen accesibles sin desbordamiento horizontal.</p>
+    </figure>
+  </main>
+</body>
+</html>

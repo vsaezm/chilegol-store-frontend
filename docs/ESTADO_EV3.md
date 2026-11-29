@@ -41,6 +41,7 @@ Rama de desarrollo: ev3-frontend.
 - [x] Implementar y probar los servicios REST y adaptadores del bloque 1.
 - [x] Revisar la pauta oficial completa y sus cuatro anexos y comprobar el transporte REST con HTTP local de pruebas.
 - [x] Centralizar permisos y verificar restricciones, listado y detalle de órdenes en modo demostración.
+- [x] Integrar las interfaces públicas con el cliente REST y verificar los flujos protegidos con un transporte simulado.
 
 ## Commits de EV3
 
@@ -63,6 +64,8 @@ docs(ev3): documentar instrucciones y estado del frontend
 `9d26598` — Agregar los servicios REST, los adaptadores y las pruebas del bloque 1.
 
 `09bb6ee` — Restringir el acceso por rol y consultar órdenes en modo demostración.
+
+`e440f80` — Integrar el catálogo y preparar los flujos REST de compra y gestión.
 
 ## Paso 16 · Imágenes de la tienda
 
@@ -127,7 +130,7 @@ Se revisaron las diez páginas de la pauta, las tres páginas del Anexo 1 y los 
 | --- | --- | --- |
 | IE3.1.1 / IE3.1.2 · Backend, datos y lógica (8% / 12%) | Entidades y lógica de ventas revisadas en el código. | Verificar en un entorno aislado la conexión, las relaciones y la lógica de negocio. El Anexo 1 menciona MySQL, Oracle Cloud y Firebase. Confirmar con el docente si el PostgreSQL de ChileGol se acepta para la entrega. |
 | IE3.2.1 / IE3.2.3 · API REST, CRUD y Swagger (8% / 12%) | 22 operaciones versionadas verificadas en el código. Productos declara las cuatro operaciones CRUD. | Abrir Swagger en el entorno de prueba y verificar las operaciones requeridas, incluidas las escrituras autorizadas. |
-| IE3.2.2 / IE3.2.4 · Integración REST y flujo de datos (6% / 10%) | Servicios y adaptadores probados con `fetch` simulado y con HTTP de pruebas desde el navegador. | Conectar las vistas con Spring Boot, ejecutar pruebas de integración y capturar solicitud y resultados de éxito y error según el Anexo 2. |
+| IE3.2.2 / IE3.2.4 · Integración REST y flujo de datos (6% / 10%) | Las vistas públicas consumen el contrato REST. Hay pruebas de componentes, `fetch` simulado y HTTP local, además de evidencia de catálogo, detalle, error y reintento. | Repetir la integración y sus capturas contra Spring Boot en una instancia aislada. Los flujos protegidos requieren autorización efectiva. |
 | IE3.3.1 / IE3.3.4 · JWT y roles en backend (6% / 10%) | El código revisado devuelve un usuario en el login. | Verificar JWT real, su generación, validación y renovación segura, y la autorización de los recursos por rol. |
 | IE3.3.2 / IE3.3.5 · Sesión segura del frontend (6% / 8%) | La sesión actual corresponde al modo demostración. | Integrar el contrato seguro y comprobar persistencia tras recarga, expiración, renovación y cierre de sesión. |
 | IE3.3.3 / IE3.3.6 · Restricciones del frontend (6% / 8%) | Matriz centralizada, guardas de rutas, menús y acciones. Pruebas desde `App` verifican los tres roles, visitante y rol desconocido. Las figuras del bloque 2 documentan el comportamiento en demostración. | Repetir los casos con sesiones verificadas por el backend y comprobar que el servidor también deniega las solicitudes no autorizadas. |
@@ -173,6 +176,33 @@ Pasaron 89/89 pruebas en Edge Headless, incluidas las 69 previas y 20 nuevas. La
 
 Edge `157.0.4341.60` verificó la compilación local a 1280 × 800 y 390 × 844. Se probaron los tres inicios de sesión, los enlaces de detalle, la recarga de una orden, los accesos directos restringidos y el cierre de sesión. El [documento de evidencias](evidencias/bloque-2/index.html) incluye 12 figuras con título, imagen, nota y borde negro de 1 px, según el Anexo 4. Las cuentas de las capturas y las órdenes son ficticias.
 
+## Bloque 3 · Integración de interfaces
+
+| Flujo | Resultado verificado | Condición pendiente |
+| --- | --- | --- |
+| Catálogo, destacados, filtros, categorías y detalle | Las pantallas usan el cliente REST en modo API. Carga, vacío, errores con reintento y consultas obsoletas canceladas. Imágenes HTTP(S), relativas y respaldo local. | Verificar catálogo, CORS, imágenes y errores con Spring Boot. |
+| CRUD de productos | Conserva el CRUD local. El formulario API usa los IDs de equipo y categoría y actualiza el listado tras crear, editar y borrar. El borrado pide confirmación. El vendedor permanece en lectura. | Habilitar operaciones reales cuando exista sesión de administrador verificable y una base aislada autorizada. |
+| Usuarios y registro | Listado y detalle API y envío del registro comprobados con respuestas simuladas. El registro no puede elegir el rol. El registro demo usa la clave pública fija de prueba. | Requiere seguridad del backend. El contrato no ofrece edición ni eliminación de usuarios. |
+| Ubicaciones y direcciones | `#/registro` consulta regiones y comunas en modo API. Cambiar de región reinicia y valida la selección de comuna. La dirección se envía dentro del registro simulado. | Confirmar catálogos y formato de respuestas con la instancia autorizada. |
+| Carrito y checkout | Los carritos tienen claves separadas. El de API conserva IDs y cantidades y verifica precios y stock con el catálogo. El checkout simulado comprueba dirección, envío, pago y disponibilidad, impide envíos simultáneos, preserva el carrito en caso de error y confirma el ID y total de la respuesta. | El modo API permite revisar el pedido pero mantiene bloqueado su envío. Confirmar el estado inicial de venta y el manejo de resultados inciertos con el backend. |
+| Historial | `#/mis-compras` y `#/mis-compras/:id` muestran las órdenes propias de demostración mientras la aplicación permanece abierta. El panel conserva el listado y detalle. El historial preparado consulta `ventas/usuario/{idUsuario}` con el ID de la sesión. | Confirmar la titularidad en el backend y qué campos de las órdenes puede leer el vendedor. |
+
+`VITE_MODO=demo` es el valor predeterminado. `VITE_MODO=api` habilita las lecturas públicas con `VITE_API_URL`. Una sesión demo no habilita rutas privadas de la API. Las operaciones HTTP reutilizan `src/services/api.js` y `rest.js`. `useConsulta` cancela peticiones obsoletas y da estados de carga, error y reintento. Los fallos del servidor se muestran en la vista sin sustituir datos locales.
+
+### Pruebas y cobertura
+
+Jasmine/Karma ejecutó **105/105 pruebas en Edge Headless**, incluidas las 89 previas y 16 nuevas. Los ensayos unitarios cubren el cliente, almacenamiento y adaptadores. Los ensayos de componentes verifican filtros, imágenes, carrito, CRUD, usuarios, dirección, checkout e historial. Los flujos privados usan `fetch` simulado. Los ensayos HTTP de Karma usan `fetch` del navegador contra un servidor local de pruebas e incluyen el recorrido de inicio a detalle. ESLint y `git diff --check` pasaron. Vite 8.3.4 compiló 78 módulos en 519 ms.
+
+| Sentencias | Ramas | Funciones | Líneas |
+| --- | --- | --- | --- |
+| 73.49% (782/1064) | 71.31% (706/990) | 78.17% (283/362) | 77.02% (684/888) |
+
+### Backend y evaluación
+
+Las ramas remotas `main` y `backend` de Benjamín apuntan a `3b3f209`, igual que la copia local. La revisión del código sigue sin encontrar Spring Security ni JWT. No se inició Spring Boot, no se contactó Neon y no se ejecutaron pruebas contra una instancia real. El repositorio declara Java 21 y Maven Wrapper, y la terminal seleccionaba Java 8 al consultar `java -version`. Sobre una URL activa de pruebas y su base aislada, «No tengo información segura sobre esto».
+
+IE3.2.2 queda implementado en las interfaces de lectura y verificado con HTTP de pruebas. IE3.2.4 tiene flujo documentado de solicitud, respuesta, adaptación y presentación, incluidos éxito y error. En Edge `157.0.4341.60` se verificaron por separado las compilaciones de API y demostración. El servidor HTTP local, en un origen distinto, recibió 14 solicitudes `GET` de catálogo, ubicación y verificación de carrito. Se comprobó un `503` y la recuperación con reintento. El [documento de evidencias](evidencias/bloque-3/index.html) contiene 10 figuras revisadas con datos ficticios y borde negro de 1 px. Falta repetir las pruebas y las capturas de integración con Spring Boot.
+
 ## Modelo conceptual de datos
 
 Entidades identificadas en el diseño del equipo:
@@ -200,15 +230,12 @@ Los atributos, tipos y endpoints revisados en el código local se detallan en el
 - [x] Analizar el contrato declarado en el código de la API.
 - [x] Documentar `VITE_API_URL` para el entorno local en `.env.example`.
 - [ ] Confirmar la URL activa y verificar el contrato con una instancia de prueba autorizada.
-- [ ] Integrar productos.
-- [ ] Integrar categorías.
-- [ ] Integrar equipos.
-- [ ] Integrar imágenes.
+- [x] Integrar las lecturas de productos, categorías, equipos e imágenes en el modo API.
 - [ ] Integrar usuarios y roles.
 - [ ] Integrar login y registro.
-- [ ] Integrar regiones y comunas.
+- [x] Integrar las lecturas de regiones y comunas en el formulario API.
 - [ ] Integrar direcciones.
-- [ ] Adaptar carrito.
+- [x] Adaptar el carrito y separar su persistencia por modo.
 - [ ] Integrar métodos de envío.
 - [ ] Integrar métodos de pago.
 - [ ] Integrar ventas.
@@ -220,10 +247,10 @@ Los atributos, tipos y endpoints revisados en el código local se detallan en el
 ## Problemas conocidos
 
 - Node.js 24.22.0 emite `DEP0060` durante las pruebas. Karma 6.4.4 utiliza `http-proxy` 1.18.1 para servir su proxy y esa dependencia llama a `util._extend`. Las versiones figuran en el árbol local de npm.
-- La tienda, las cuentas, el carrito y el flujo de compra siguen usando los datos locales de EP2. El contrato del servidor se ha revisado en el repositorio de Benjamín. Las pruebas de red usan un doble de `fetch`.
+- La tienda de demostración usa el catálogo local de EP2. El modo API consulta los datos públicos de la base configurada. Las pruebas de red usan respuestas simuladas o servidores HTTP locales de pruebas y quedan pendientes las pruebas contra Spring Boot.
 
-## Inicio del bloque 3
+## Inicio del bloque 4
 
 1. Acordar con Benjamín una instancia de prueba aislada, su URL y los datos de prueba. Verificar allí productos, categorías, equipos, CORS, errores y origen real de las imágenes. Sobre la URL activa y los datos desplegados, «No tengo información segura sobre esto».
-2. Conectar el catálogo público y su detalle tras confirmar la API de prueba. Incorporar estados de carga, vacío y error y conservar la opción de demostración.
-3. Antes de integrar flujos protegidos, acordar JWT, vencimiento, renovación y cierre de sesión. Verificar hash de contraseñas, asignación y autorización de roles en el servidor y pertenencia de los recursos. Confirmar que la lista de ventas entrega los detalles autorizados para el vendedor y el contrato ante una sesión inválida o sin permiso. Verificar la recarga segura y repetir la matriz de roles con sesiones reales. Para ventas, confirmar validación de relaciones y consistencia de stock.
+2. Confirmar el contrato de login, identidad actual, formato y transporte del JWT, vencimiento, renovación y cierre de sesión. Definir el comportamiento ante `401` y `403` y la configuración CORS para el transporte acordado. El servidor debe codificar contraseñas, asignar el rol del registro y controlar permisos y titularidad.
+3. Verificar la persistencia de sesión tras recarga y repetir la matriz de roles con sesiones reales. Confirmar dirección propia, estado inicial de venta, consistencia de stock y manejo de envíos repetidos antes de habilitar escrituras. Completar evidencia contra Spring Boot y el manual de los flujos aprobados.
