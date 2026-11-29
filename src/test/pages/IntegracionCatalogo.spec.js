@@ -124,6 +124,23 @@ describe('Catálogo y carrito conectados', () => {
     expect(peticion).not.toHaveBeenCalled();
   });
 
+  it('al cambiar de modo, descarta la selección de carrito y la sesión del otro modo', async () => {
+    const demo = [{ id: 1, nombre: 'Camiseta demo', precio: 1234, cantidad: 1 }];
+    localStorage.setItem('cgs_carrito', JSON.stringify(demo));
+    localStorage.setItem('cgs_carrito_api', JSON.stringify([{ id: 55, cantidad: 1 }]));
+    localStorage.setItem('cgs_sesion', JSON.stringify({ id: 1, nombre: 'Cuenta demo', rol: 'Administrador' }));
+    const peticion = spyOn(window, 'fetch').and.callFake(async () => respuesta([camiseta]));
+    window.history.replaceState(null, '', '#/carrito');
+    const vista = render(<App modo="demo" servicios={servicios} />);
+    expect(screen.getByRole('link', { name: 'Panel' })).toBeTruthy();
+    vista.rerender(<App modo="api" servicios={servicios} />);
+    expect(await screen.findByText(camiseta.nombre)).toBeTruthy();
+    expect(screen.queryByRole('link', { name: 'Panel' })).toBeNull();
+    expect(peticion).toHaveBeenCalledOnceWith(`${origen}/productos`, jasmine.objectContaining({ method: 'GET' }));
+    expect(JSON.parse(localStorage.getItem('cgs_carrito'))).toEqual(demo);
+    expect(JSON.parse(localStorage.getItem('cgs_carrito_api'))).toEqual([{ id: 55, cantidad: 1 }]);
+  });
+
   it('la compra demo genera una orden en el historial local sin tocar el carrito API', async () => {
     localStorage.setItem('cgs_usuarios', JSON.stringify([{ id: 310, nombre: 'Persona', apellidos: 'Ficticia', tipo: 'Cliente', direccion: 'Calle de prueba', comuna: 'Prueba' }]));
     localStorage.setItem('cgs_sesion', JSON.stringify({ id: 310, nombre: 'Persona Ficticia', rol: 'Cliente' }));

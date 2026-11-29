@@ -12,15 +12,16 @@ export function nombreDeRol(rol) {
 }
 
 const tienda = Object.freeze({ tienda: true, inicio: '/' });
+const cliente = Object.freeze({ ...tienda, comprasPropias: true });
 const vendedor = Object.freeze({ panel: true, productos: true, ordenes: true, inicio: '/admin/productos' });
 const administrador = Object.freeze({
-  ...vendedor, ...tienda, resumen: true, gestionarProductos: true, usuarios: true, inicio: '/admin',
+  ...vendedor, ...cliente, resumen: true, gestionarProductos: true, usuarios: true, inicio: '/admin',
 });
 
 const permisosPorRol = new Map([
   ['Administrador', administrador],
   ['Vendedor', vendedor],
-  ['Cliente', tienda],
+  ['Cliente', cliente],
 ]);
 
 export function permisosDe(rol) {

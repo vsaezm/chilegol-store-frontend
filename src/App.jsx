@@ -28,18 +28,20 @@ import RegisterApi from './pages/RegisterApi';
 import AdminProductsApi from './pages/AdminProductsApi';
 import UsuariosApi from './pages/UsuariosApi';
 import MisCompras from './pages/MisCompras';
+import LoginApi from './pages/LoginApi';
+import AccesoApi from './components/templates/AccesoApi';
+import useSesionApi from './services/useSesionApi';
 
 const serviciosPublicos = crearServiciosRest({});
 
-function SesionApiBloqueada() {
-  return <main className="seccion"><div className="contenedor">
-    <h1>Inicio de sesión API</h1>
-    <p className="aviso">La sesión API requiere autenticación segura en el backend.</p>
-  </div></main>;
-}
-
 export default function App({ modo = import.meta.env.VITE_MODO, servicios = serviciosPublicos } = {}) {
   const modoApi = modo === 'api';
+  return <Tienda key={modoApi ? 'api' : 'demo'} modoApi={modoApi} servicios={servicios} />;
+}
+
+function Tienda({ modoApi, servicios }) {
+  // El backend actual carece de un proveedor de autenticación verificado.
+  const sesionApi = useSesionApi();
   const [productos, setProductos] = useState(() => modoApi ? [] : getProductos());
   const [usuario, setUsuario] = useState(() => modoApi ? null : getSesion());
   const [carrito, setCarrito] = useState(() => leerCarrito(modoApi));
@@ -124,12 +126,16 @@ export default function App({ modo = import.meta.env.VITE_MODO, servicios = serv
             onVaciarCarrito={vaciarCarrito} verificarCarrito={(lineas) => combinarCarrito(lineas, getProductos())} />} />
           <Route path="/pago-exitoso" element={<PaymentSuccess demo={!modoApi} />} />
           <Route path="/mis-compras/:id?" element={<MisCompras usuario={comprador} ventas={modoApi ? null : serviciosCompraDemo.ventas} demo={!modoApi} />} />
-          <Route path="/login" element={modoApi ? <SesionApiBloqueada /> : <Login onLogin={setUsuario} />} />
+          <Route path="/login" element={modoApi ? <LoginApi sesion={sesionApi} /> : <Login onLogin={setUsuario} />} />
           <Route path="/registro" element={modoApi ? <RegisterApi catalogos={servicios.catalogos} /> : <Register />} />
           {modoApi && <>
-            <Route path="/admin/productos" element={<main className="trabajo"><AdminProductsApi /></main>} />
-            <Route path="/admin/usuarios" element={<main className="trabajo"><UsuariosApi /></main>} />
-            <Route path="/admin/*" element={<SesionApiBloqueada />} />
+            <Route path="/admin/productos" element={<main className="trabajo">
+              <AccesoApi sesion={sesionApi} permiso="productos" bloqueado={<AdminProductsApi />} />
+            </main>} />
+            <Route path="/admin/usuarios" element={<main className="trabajo">
+              <AccesoApi sesion={sesionApi} permiso="usuarios" bloqueado={<UsuariosApi />} />
+            </main>} />
+            <Route path="/admin/*" element={<main className="trabajo"><AccesoApi sesion={sesionApi} permiso="panel" /></main>} />
           </>}
         </Route>
 
