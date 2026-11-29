@@ -2,11 +2,12 @@ import { formatearFecha, formatearPrecio } from '../../utils/formato';
 
 export default function OrderDetail({ orden }) {
   const { direccion, detalles, estado, fecha, metodoEnvio, metodoPago, total, usuario } = orden;
+  const calle = [direccion.calle, direccion.numero].filter(Boolean).join(' ');
   const datos = [
     ['Fecha', <time dateTime={fecha}>{formatearFecha(fecha)}</time>],
     ['Estado', estado.nombre],
     ['Cliente', `${usuario.nombre} ${usuario.apellidos}`],
-    ['Dirección', `${direccion.calle} ${direccion.numero}, ${direccion.comuna.nombre}. ${direccion.detalle ?? ''}`.trim()],
+    ['Dirección', [calle, direccion.comuna.nombre, direccion.detalle].filter(Boolean).join(', ')],
     ['Envío', metodoEnvio.nombre],
     ['Pago', metodoPago.nombre],
   ];

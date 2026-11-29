@@ -1,64 +1,42 @@
-import { useEffect, useState } from 'react';
+import { useCallback } from 'react';
 import { Link, useParams } from 'react-router-dom';
 import Button from '../components/atoms/Button';
 import OrderDetail from '../components/organisms/OrderDetail';
 import { formatearFecha, formatearPrecio } from '../utils/formato';
+import useConsulta from '../services/useConsulta';
 
-export default function AdminOrders({ servicio }) {
+export default function AdminOrders({ servicio, ruta = '/admin/ordenes', tituloListado = 'Órdenes' }) {
   const { id } = useParams();
-  const [consulta, setConsulta] = useState({ estado: 'cargando' });
-  const [intento, setIntento] = useState(0);
-
-  useEffect(() => {
-    const controlador = new AbortController();
-    const { signal } = controlador;
-
-    async function cargar() {
-      try {
-        const ordenes = await servicio.listar({ signal });
-        if (!signal.aborted) setConsulta({ estado: 'lista', ordenes });
-      } catch {
-        if (!signal.aborted) setConsulta({ estado: 'error' });
-      }
-    }
-
-    cargar();
-    return () => controlador.abort();
-  }, [servicio, intento]);
-
-  function reintentar() {
-    setConsulta({ estado: 'cargando' });
-    setIntento((anterior) => anterior + 1);
-  }
-
-  const orden = consulta.ordenes?.find((venta) => String(venta.id) === id);
-  const titulo = orden ? `Orden #${orden.id}` : id ? 'Detalle de orden' : 'Órdenes';
+  const cargar = useCallback((signal) => servicio.listar({ signal }), [servicio]);
+  const consulta = useConsulta(cargar);
+  const orden = consulta.datos?.find((venta) => String(venta.id) === id);
+  const titulo = orden ? `Orden #${orden.id}` : id ? 'Detalle de orden' : tituloListado;
 
   return (
     <>
       <div className="trabajo__cabecera">
         <h1>{titulo}</h1>
-        {id && <Link className="boton boton--secundario" to="/admin/ordenes">Volver a órdenes</Link>}
+        {id && <Link className="boton boton--secundario" to={ruta}>{ruta === '/admin/ordenes' ? 'Volver a órdenes' : 'Volver a mis compras'}</Link>}
       </div>
-      {consulta.estado === 'cargando' && <p className="aviso" role="status">Cargando órdenes…</p>}
-      {consulta.estado === 'error' && (
+      {consulta.cargando && <p className="aviso" role="status">Cargando órdenes…</p>}
+      {consulta.error && (
         <>
           <p className="aviso aviso--alerta" role="alert">No se pudieron cargar las órdenes.</p>
-          <Button className="mt-3" variant="secundario" onClick={reintentar}>Reintentar</Button>
+          <Button className="mt-3" variant="secundario" onClick={consulta.reintentar}>Reintentar</Button>
         </>
       )}
-      {consulta.estado === 'lista' && (
+      {consulta.datos && (
         id ? (
           orden ? <OrderDetail orden={orden} /> : <p className="aviso" role="status">Orden no encontrada.</p>
         ) : (
-          consulta.ordenes.length > 0 ? <Lista ordenes={consulta.ordenes} /> : <p className="aviso" role="status">No hay órdenes registradas.</p>
+          consulta.datos.length > 0 ? <Lista ordenes={consulta.datos} ruta={ruta} /> : <p className="aviso" role="status">No hay órdenes registradas.</p>
         )
       )}
     </>
   );
 }
 
-function Lista({ ordenes }) {
+function Lista({ ordenes, ruta }) {
   return (
     <div className="tabla-envoltorio" role="region" aria-label="Listado de órdenes" tabIndex={0}>
       <table className="tabla">
@@ -73,7 +51,7 @@ function Lista({ ordenes }) {
         <tbody>
           {ordenes.map((orden) => (
             <tr key={orden.id}>
-              <th scope="row"><Link to={`/admin/ordenes/${orden.id}`} aria-label={`Ver orden #${orden.id}`}>#{orden.id}</Link></th>
+              <th scope="row"><Link to={`${ruta}/${orden.id}`} aria-label={`Ver orden #${orden.id}`}>#{orden.id}</Link></th>
               <td><time dateTime={orden.fecha}>{formatearFecha(orden.fecha)}</time></td>
               <td>{orden.usuario.nombre} {orden.usuario.apellidos}</td>
               <td><span className="etiqueta">{orden.estado.nombre}</span></td>

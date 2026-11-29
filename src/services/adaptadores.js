@@ -56,8 +56,8 @@ export function adaptarMetodoEnvio(datos) {
   return { ...metodo, costo: entero(datos.costo, 'costo') };
 }
 
-function urlImagen(url, origen) {
-  if (!url.trim()) return null;
+export function urlImagen(url, origen) {
+  if (typeof url !== 'string' || !url.trim()) return null;
   try {
     const destino = new URL(url, origen);
     if (['http:', 'https:'].includes(destino.protocol) && !destino.username && !destino.password) {

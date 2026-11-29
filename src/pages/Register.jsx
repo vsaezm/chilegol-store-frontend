@@ -6,7 +6,7 @@ import { Link, useNavigate } from 'react-router-dom';
 import Button from '../components/atoms/Button';
 import Input from '../components/atoms/Input';
 import FormGroup from '../components/molecules/FormGroup';
-import { crearUsuario, existeRunOCorreo } from '../data/users';
+import { crearUsuario, existeRunOCorreo, CLAVE_INICIAL } from '../data/users';
 import { regiones, comunasDeRegion } from '../data/regiones';
 import {
   DOMINIOS_PERMITIDOS,
@@ -14,8 +14,6 @@ import {
   validarNombreUsuario,
   validarApellidos,
   validarCorreo,
-  validarClave,
-  validarRepetirClave,
   validarFechaNacimiento,
   validarRegion,
   validarComuna,
@@ -23,13 +21,13 @@ import {
 } from '../utils/validaciones';
 
 const VACIO = {
-  run: '', nombre: '', apellidos: '', correo: '', clave: '', clave2: '',
+  run: '', nombre: '', apellidos: '', correo: '',
   fechaNacimiento: '', region: '', comuna: '', direccion: '',
 };
 
 export default function Register() {
   const navigate = useNavigate();
-  const { register, handleSubmit, control, setValue, getValues, formState: { errors } } = useForm({
+  const { register, handleSubmit, control, setValue, formState: { errors } } = useForm({
     defaultValues: VACIO,
   });
   const [errorGeneral, setErrorGeneral] = useState('');
@@ -45,7 +43,7 @@ export default function Register() {
     }
     crearUsuario({ ...datos, tipo: 'Cliente' });
     navigate('/login', {
-      state: { aviso: 'Cuenta creada. Ya puedes iniciar sesión con tu correo.', correo: datos.correo.trim() },
+      state: { aviso: `Cuenta de demostración creada. Usa la clave pública ${CLAVE_INICIAL}.`, correo: datos.correo.trim() },
     });
   };
 
@@ -58,6 +56,7 @@ export default function Register() {
           </div>
 
           <div className="formulario__cuerpo">
+            <p className="aviso mb-3">Modo demostración. Usa datos ficticios. Se asigna la clave pública de prueba.</p>
             <FormGroup id="run" label="RUN" error={errors.run?.message}
               ayuda="Sin puntos ni guion, con dígito verificador. Entre 7 y 9 caracteres.">
               <Input type="text" maxLength={9} placeholder="19011022K" autoComplete="off"
@@ -80,17 +79,6 @@ export default function Register() {
                 {...register('correo', { validate: validarCorreo })} />
             </FormGroup>
 
-            <div className="campos-par">
-              <FormGroup id="clave" label="Contraseña" ayuda="Entre 4 y 10 caracteres." error={errors.clave?.message}>
-                <Input type="password" maxLength={10} autoComplete="new-password"
-                  {...register('clave', { validate: validarClave, deps: ['clave2'] })} />
-              </FormGroup>
-              <FormGroup id="clave2" label="Confirmar contraseña" error={errors.clave2?.message}>
-                <Input type="password" maxLength={10} autoComplete="new-password"
-                  {...register('clave2', { validate: (valor) => validarRepetirClave(valor, getValues('clave')) })} />
-              </FormGroup>
-            </div>
-
             <FormGroup id="fechaNacimiento" label="Fecha de nacimiento" opcional error={errors.fechaNacimiento?.message}>
               <Input type="date" {...register('fechaNacimiento', { validate: validarFechaNacimiento })} />
             </FormGroup>
@@ -107,7 +95,9 @@ export default function Register() {
                 </Input>
               </FormGroup>
               <FormGroup id="comuna" label="Comuna" error={errors.comuna?.message}>
-                <Input as="select" disabled={comunas.length === 0} {...register('comuna', { validate: validarComuna })}>
+                <Input as="select" disabled={comunas.length === 0} {...register('comuna', {
+                  validate: (valor) => validarComuna(valor) === true && comunas.includes(valor) || 'Selecciona una comuna de la región.',
+                })}>
                   <option value="">{comunas.length === 0 ? '-- Primero elige la región --' : '-- Selecciona la comuna --'}</option>
                   {comunas.map((c) => <option key={c} value={c}>{c}</option>)}
                 </Input>

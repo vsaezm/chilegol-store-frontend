@@ -212,5 +212,3 @@ export function restablecerProductos() {
   return [...productosIniciales];
 }
 
-export default getProductos();
-

@@ -36,7 +36,9 @@ export default function Login({ onLogin }) {
     const sesion = guardarSesion(usuario);
     if (onLogin) onLogin(sesion);
 
-    navigate(permisosDe(sesion.rol).inicio, { replace: true });
+    const permisos = permisosDe(sesion.rol);
+    const desde = location.state?.desde;
+    navigate(permisos.tienda && (desde === '/checkout' || desde === '/mis-compras') ? desde : permisos.inicio, { replace: true });
   };
 
   return (

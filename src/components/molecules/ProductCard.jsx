@@ -1,25 +1,27 @@
 import { Link } from 'react-router-dom';
 import Button from '../atoms/Button';
 import { Image } from '../atoms/Image';
-import { resolverImagen } from '../../data/products';
+import { imagenProducto } from '../../utils/imagenProducto';
+import { estaEnStockCritico } from '../../data/products';
 
-export default function ProductCard({ product, onAgregar }) {
+export default function ProductCard({ product, onAgregar, modoApi = false }) {
+  const critico = !modoApi && estaEnStockCritico(product);
   const stockClase = product.stock <= 0 
     ? "caluga__stock--agotado" 
-    : product.stock <= product.stockCritico 
+    : critico
     ? "caluga__stock--critico" 
     : "";
 
   const stockTexto = product.stock <= 0 
     ? "Agotado" 
-    : product.stock <= product.stockCritico 
+    : critico
     ? `¡Pocas unidades! (${product.stock})` 
     : `Stock: ${product.stock}`;
 
   return (
     <article className="caluga">
       <figure className="caluga__figura">
-        <Image src={resolverImagen(product.imagen)} alt={product.nombre} />
+        <Image src={imagenProducto(product, modoApi)} alt={product.nombre} />
       </figure>
       <div className="caluga__cuerpo">
         <span className="caluga__categoria">{product.categoria}</span>

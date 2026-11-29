@@ -1,11 +1,13 @@
 import { Link, useNavigate } from 'react-router-dom';
 import Button from '../components/atoms/Button';
 import { Image } from '../components/atoms/Image';
-import { resolverImagen } from '../data/products';
+import { imagenProducto } from '../utils/imagenProducto';
+import { lineasComprables } from '../data/carrito';
 
-export default function Cart({ carrito, onCambiarCantidad, onEliminar, onVaciar }) {
+export default function Cart({ carrito, onCambiarCantidad, onEliminar, onVaciar, modoApi = false }) {
   const navigate = useNavigate();
-  const total = carrito.reduce((acc, p) => acc + p.precio * p.cantidad, 0);
+  const total = carrito.reduce((acc, p) => acc + (p.noDisponible ? 0 : p.precio * p.cantidad), 0);
+  const valido = lineasComprables(carrito);
 
   if (carrito.length === 0) {
     return (
@@ -28,19 +30,23 @@ export default function Cart({ carrito, onCambiarCantidad, onEliminar, onVaciar 
             {carrito.map((item) => (
               <div key={item.id} className="linea">
                 <figure className="linea__figura">
-                  <Image src={resolverImagen(item.imagen)} alt={item.nombre} />
+                  <Image src={imagenProducto(item, modoApi)} alt={item.nombre} />
                 </figure>
                 <div className="linea__cuerpo">
                   <span className="linea__nombre">{item.nombre}</span>
-                  <span className="linea__precio">${item.precio.toLocaleString('es-CL')}</span>
+                  {item.noDisponible ? <p className="aviso aviso--alerta">Producto no disponible.</p> : (
+                    <span className="linea__precio">${item.precio.toLocaleString('es-CL')}</span>
+                  )}
+                  {!item.noDisponible && item.cantidad > item.stock && <p className="aviso aviso--precaucion">Stock disponible: {item.stock}</p>}
                   <div className="cantidad">
-                    <button onClick={() => onCambiarCantidad(item.id, item.cantidad - 1)}>-</button>
+                    <button disabled={item.noDisponible} onClick={() => modoApi ? onCambiarCantidad(item.id, item.cantidad - 1, item.stock) : onCambiarCantidad(item.id, item.cantidad - 1)}>-</button>
                     <output>{item.cantidad}</output>
-                    <button onClick={() => onCambiarCantidad(item.id, item.cantidad + 1)}>+</button>
+                    <button disabled={item.noDisponible || item.cantidad >= item.stock}
+                      onClick={() => modoApi ? onCambiarCantidad(item.id, item.cantidad + 1, item.stock) : onCambiarCantidad(item.id, item.cantidad + 1)}>+</button>
                   </div>
                 </div>
                 <div style={{ textAlign: 'right' }}>
-                  <p className="linea__subtotal">${(item.precio * item.cantidad).toLocaleString('es-CL')}</p>
+                  {!item.noDisponible && <p className="linea__subtotal">${(item.precio * item.cantidad).toLocaleString('es-CL')}</p>}
                   <Button variant="peligro" className="boton--pequeno" onClick={() => onEliminar(item.id)}>
                     Quitar
                   </Button>
@@ -60,14 +66,14 @@ export default function Cart({ carrito, onCambiarCantidad, onEliminar, onVaciar 
             </div>
             <div className="resumen__fila">
               <span>Envío</span>
-              <span>Gratis</span>
+              <span>Por calcular</span>
             </div>
             <div className="resumen__total">
-              <span>Total</span>
+              <span>Total informativo</span>
               <span>${total.toLocaleString('es-CL')}</span>
             </div>
-            <Button variant="principal" className="boton--ancho su-20" onClick={() => navigate('/checkout')}>
-              Proceder al Pago
+            <Button variant="principal" className="boton--ancho su-20" disabled={!valido} onClick={() => navigate('/checkout')}>
+              Continuar al checkout
             </Button>
           </div>
         </div>

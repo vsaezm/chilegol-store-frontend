@@ -1,10 +1,15 @@
 import { Link } from 'react-router-dom';
+import { useCallback } from 'react';
 import { Image } from '../components/atoms/Image';
 import ProductCard from '../components/molecules/ProductCard';
 import { resolverImagen } from '../data/products';
+import useConsulta from '../services/useConsulta';
+import EstadoConsulta from '../components/molecules/EstadoConsulta';
 
-export default function Home({ productos = [], onAgregar }) {
-  const destacados = productos.slice(0, 4);
+export default function Home({ productos = [], onAgregar, servicios }) {
+  const cargar = useCallback((signal) => servicios.productos.listar({ signal }), [servicios]);
+  const consulta = useConsulta(servicios ? cargar : null);
+  const destacados = (servicios ? consulta.datos ?? [] : productos).slice(0, 4);
 
   return (
     <main id="contenido">
@@ -37,12 +42,13 @@ export default function Home({ productos = [], onAgregar }) {
       <section className="seccion">
         <div className="contenedor">
           <h2 className="seccion__titulo">Productos Destacados</h2>
-          <p className="seccion__bajada">Cuatro modelos destacados con despacho a todo Chile.</p>
-          <div className="calugas">
-            {destacados.map((prod) => (
-              <ProductCard key={prod.id} product={prod} onAgregar={onAgregar} />
-            ))}
-          </div>
+          <EstadoConsulta consulta={consulta} recurso="productos destacados" vacio={!destacados.length && 'No hay productos destacados.'}>
+            <div className="calugas">
+              {destacados.map((prod) => (
+                <ProductCard key={prod.id} product={prod} onAgregar={onAgregar} modoApi={Boolean(servicios)} />
+              ))}
+            </div>
+          </EstadoConsulta>
         </div>
       </section>
     </main>

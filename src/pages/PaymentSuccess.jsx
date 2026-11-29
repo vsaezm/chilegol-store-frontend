@@ -1,23 +1,21 @@
-import { useLocation, Link } from 'react-router-dom';
+import { Link, useLocation } from 'react-router-dom';
+import { formatearPrecio } from '../utils/formato';
 
-export default function PaymentSuccess() {
-  const location = useLocation();
-  const datos = location.state || { orden: '#20240705', total: 0 };
-
+export default function PaymentSuccess({ demo }) {
+  const recibo = useLocation().state;
+  const venta = recibo?.demo === demo ? recibo?.venta : null;
   return (
-    <main className="seccion">
-      <div className="contenedor centrado">
-        <div className="aviso su-20">
-          <h1>¡Pago Realizado con Éxito!</h1>
-          <p>Se ha generado la orden de compra N° <strong>{datos.orden}</strong></p>
-          <h2>Total Pagado: ${datos.total?.toLocaleString('es-CL')}</h2>
-          <p>Enviaremos el comprobante al correo indicado.</p>
-          <div className="su-20">
-            <Link to="/" className="boton boton--principal">Volver a la Tienda</Link>
-          </div>
-        </div>
+    <main className="seccion"><div className="contenedor centrado">
+      <div className="aviso su-20">
+        <h1>{venta ? (demo ? 'Venta de demostración registrada' : 'Venta registrada') : 'Confirmación de venta'}</h1>
+        {venta ? (
+          <>
+            <p>Orden #{venta.id}</p>
+            <p>Total registrado: {formatearPrecio(venta.total)}</p>
+          </>
+        ) : <p>No hay una venta confirmada para mostrar.</p>}
+        <Link to="/" className="boton boton--principal">Volver a la tienda</Link>
       </div>
-    </main>
+    </div></main>
   );
 }
-

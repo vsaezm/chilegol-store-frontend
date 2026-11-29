@@ -47,6 +47,7 @@ export function NavbarHeader({ totalItems = 0, usuario = null, onLogout }) {
           {usuario ? (
             <>
               {permisos.panel && <Link to={permisos.inicio}>Panel</Link>}
+              <Link to="/mis-compras">Mis compras</Link>
               <button type="button" className="acciones__salir" onClick={onLogout}>
                 Cerrar sesión ({usuario.nombre.split(' ')[0]})
               </button>

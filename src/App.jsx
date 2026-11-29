@@ -1,7 +1,7 @@
 import { useState, useEffect, useRef } from 'react';
 import { HashRouter, Routes, Route } from 'react-router-dom';
 import { getProductos } from './data/products';
-import { leerCarrito, guardarCarrito } from './data/carrito';
+import { combinarCarrito, leerCarrito, guardarCarrito } from './data/carrito';
 import { getSesion, cerrarSesion, refrescarSesion } from './data/users';
 import MainLayout from './components/templates/MainLayout';
 import AdminLayout from './components/templates/AdminLayout';
@@ -21,40 +21,64 @@ import AdminDashboard from './pages/AdminDashboard';
 import AdminProducts from './pages/AdminProducts';
 import AdminUsers from './pages/AdminUsers';
 import AdminOrders from './pages/AdminOrders';
-import { ventasDemo } from './services/ventasDemo';
+import { compradorDemo, serviciosCompraDemo, ventasDemo } from './services/ventasDemo';
+import { crearServiciosRest } from './services/rest';
+import CarritoApi from './pages/CarritoApi';
+import RegisterApi from './pages/RegisterApi';
+import AdminProductsApi from './pages/AdminProductsApi';
+import UsuariosApi from './pages/UsuariosApi';
+import MisCompras from './pages/MisCompras';
 
-export default function App() {
-  const [productos, setProductos] = useState(getProductos);
-  const [usuario, setUsuario] = useState(getSesion);
-  const [carrito, setCarrito] = useState(leerCarrito);
+const serviciosPublicos = crearServiciosRest({});
+
+function SesionApiBloqueada() {
+  return <main className="seccion"><div className="contenedor">
+    <h1>Inicio de sesión API</h1>
+    <p className="aviso">La sesión API requiere autenticación segura en el backend.</p>
+  </div></main>;
+}
+
+export default function App({ modo = import.meta.env.VITE_MODO, servicios = serviciosPublicos } = {}) {
+  const modoApi = modo === 'api';
+  const [productos, setProductos] = useState(() => modoApi ? [] : getProductos());
+  const [usuario, setUsuario] = useState(() => modoApi ? null : getSesion());
+  const [carrito, setCarrito] = useState(() => leerCarrito(modoApi));
   const carritoAnterior = useRef(carrito);
 
   useEffect(() => {
     // Abrir la tienda conserva los datos originales, incluso si hubo que recuperar líneas.
     if (carrito !== carritoAnterior.current) {
-      guardarCarrito(carrito);
+      guardarCarrito(carrito, modoApi);
       carritoAnterior.current = carrito;
     }
-  }, [carrito]);
+  }, [carrito, modoApi]);
 
   const agregarAlCarrito = (prod) => {
+    if (!Number.isSafeInteger(prod.stock) || prod.stock <= 0) return;
     setCarrito((prev) => {
       const existe = prev.find((item) => item.id === prod.id);
       if (existe) {
+        if (existe.cantidad >= prod.stock) return prev;
         return prev.map((item) =>
           item.id === prod.id ? { ...item, cantidad: item.cantidad + 1 } : item
         );
       }
-      return [...prev, { ...prod, cantidad: 1 }];
+      return [...prev, { ...(modoApi ? { id: prod.id } : prod), cantidad: 1 }];
     });
   };
 
-  const cambiarCantidad = (id, cant) => {
-    if (cant <= 0) {
+  const cambiarCantidad = (id, cant, disponible) => {
+    if (!Number.isSafeInteger(cant) || cant < 0) return;
+    if (cant === 0) {
       eliminarDelCarrito(id);
       return;
     }
-    setCarrito((prev) => prev.map((item) => item.id === id ? { ...item, cantidad: cant } : item));
+    const stock = modoApi ? disponible : productos.find((p) => p.id === id)?.stock;
+    if (!Number.isSafeInteger(stock) || stock <= 0) return;
+    setCarrito((prev) => prev.map((item) => {
+      if (item.id !== id || (cant >= item.cantidad && cant > stock)) return item;
+      return { ...item, cantidad: Math.min(cant, stock) };
+    }));
   };
 
   const eliminarDelCarrito = (id) => {
@@ -74,34 +98,43 @@ export default function App() {
 
   const recargarProductos = () => setProductos(getProductos());
   const recargarSesion = () => setUsuario(refrescarSesion());
+  const fuente = modoApi ? servicios : undefined;
+  const comprador = modoApi ? null : compradorDemo(usuario);
+  const carritoDemo = modoApi ? [] : combinarCarrito(carrito, productos);
+  const accionesCarrito = { onCambiarCantidad: cambiarCantidad, onEliminar: eliminarDelCarrito, onVaciar: vaciarCarrito };
 
   return (
     <HashRouter>
       <Routes>
         {/* Tienda: páginas con barra superior */}
-        <Route element={<MainLayout totalItems={totalItems} usuario={usuario} onLogout={salir} />}>
-          <Route path="/" element={<Home productos={productos} onAgregar={agregarAlCarrito} />} />
-          <Route path="/productos" element={<Products productos={productos} onAgregar={agregarAlCarrito} />} />
-          <Route path="/products/:id" element={<ProductDetail productos={productos} onAgregar={agregarAlCarrito} />} />
-          <Route path="/categorias" element={<Categories productos={productos} onAgregar={agregarAlCarrito} />} />
+        <Route element={<MainLayout totalItems={totalItems} usuario={modoApi ? null : usuario} onLogout={salir} modoApi={modoApi} />}>
+          <Route path="/" element={<Home productos={productos} servicios={fuente} onAgregar={agregarAlCarrito} />} />
+          <Route path="/productos" element={<Products productos={productos} servicios={fuente} onAgregar={agregarAlCarrito} />} />
+          <Route path="/products/:id" element={<ProductDetail productos={productos} servicios={fuente} onAgregar={agregarAlCarrito} />} />
+          <Route path="/categorias" element={<Categories productos={productos} servicios={fuente} onAgregar={agregarAlCarrito} />} />
           <Route path="/nosotros" element={<About />} />
           <Route path="/contacto" element={<Contact />} />
           <Route path="/carrito" element={
-            <Cart
-              carrito={carrito}
-              onCambiarCantidad={cambiarCantidad}
-              onEliminar={eliminarDelCarrito}
-              onVaciar={vaciarCarrito}
-            />
+            modoApi ? <CarritoApi carrito={carrito} servicios={servicios} {...accionesCarrito} /> :
+              <Cart carrito={carritoDemo} {...accionesCarrito} />
           } />
-          <Route path="/checkout" element={<Checkout carrito={carrito} onVaciarCarrito={vaciarCarrito} />} />
-          <Route path="/pago-exitoso" element={<PaymentSuccess />} />
-          <Route path="/login" element={<Login onLogin={setUsuario} />} />
-          <Route path="/registro" element={<Register />} />
+          <Route path="/checkout" element={modoApi ? (
+            <CarritoApi carrito={carrito} servicios={servicios}>{(lineas) => <Checkout carrito={lineas} />}</CarritoApi>
+          ) : <Checkout carrito={carritoDemo} usuario={comprador} demo servicios={serviciosCompraDemo}
+            onVaciarCarrito={vaciarCarrito} verificarCarrito={(lineas) => combinarCarrito(lineas, getProductos())} />} />
+          <Route path="/pago-exitoso" element={<PaymentSuccess demo={!modoApi} />} />
+          <Route path="/mis-compras/:id?" element={<MisCompras usuario={comprador} ventas={modoApi ? null : serviciosCompraDemo.ventas} demo={!modoApi} />} />
+          <Route path="/login" element={modoApi ? <SesionApiBloqueada /> : <Login onLogin={setUsuario} />} />
+          <Route path="/registro" element={modoApi ? <RegisterApi catalogos={servicios.catalogos} /> : <Register />} />
+          {modoApi && <>
+            <Route path="/admin/productos" element={<main className="trabajo"><AdminProductsApi /></main>} />
+            <Route path="/admin/usuarios" element={<main className="trabajo"><UsuariosApi /></main>} />
+            <Route path="/admin/*" element={<SesionApiBloqueada />} />
+          </>}
         </Route>
 
         {/* Panel de administración */}
-        <Route
+        {!modoApi && <Route
           path="/admin"
           element={
             <AdminLayout
@@ -122,7 +155,7 @@ export default function App() {
             <AccesoPanel permiso="ordenes"><AdminOrders servicio={ventasDemo} /></AccesoPanel>
           } />
           <Route path="*" element={<AccesoPanel permiso="" />} />
-        </Route>
+        </Route>}
       </Routes>
     </HashRouter>
   );

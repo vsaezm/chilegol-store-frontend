@@ -25,6 +25,7 @@ function servirCatalogoDePrueba() {
   };
   const rutas = new Map([
     [`${baseApiPruebas}/productos`, { status: 200, datos: [producto] }],
+    [`${baseApiPruebas}/productos/401`, { status: 200, datos: producto }],
     [`${baseApiPruebas}/productos/999`, { status: 404, datos: { mensaje: 'Producto de prueba inexistente' } }],
   ]);
 
@@ -69,7 +70,10 @@ module.exports = function (config) {
       mode: 'development',
       devtool: 'inline-source-map',
       output: { publicPath: basePruebas },
-      plugins: [new DefinePlugin({ 'import.meta.env.VITE_API_URL': JSON.stringify('') })],
+      plugins: [new DefinePlugin({
+        'import.meta.env.VITE_API_URL': JSON.stringify(''),
+        'import.meta.env.VITE_MODO': JSON.stringify('demo'),
+      })],
       resolve: { extensions: ['.js', '.jsx'] },
       module: {
         rules: [
