@@ -98,3 +98,34 @@ Como decisión del frontend, las rutas de imágenes relativas se resuelven desde
 - `RegisterApi` permite consultar regiones y comunas en API. Reinicia la comuna al cambiar de región. El envío probado pasa `nombre`, `apellido`, `correo`, `password` y direcciones con `calle`, `numero`, `detalle` e ID de comuna, sin asignar rol. `UsuariosApi` prepara lista y detalle. La edición y el borrado de usuarios pertenecen a la demostración.
 - El checkout usa la dirección del comprador y los catálogos de estado, envío y pago. El frontend busca el nombre `Pendiente` en lugar de fijar un ID. Falta que el backend confirme ese estado inicial o lo determine en el servidor. Se comprueban precio y stock antes de registrar. El total definitivo y el identificador provienen de la respuesta de la venta. El frontend bloquea envíos concurrentes y conserva el carrito si falla el POST. La API inspeccionada registra una venta y no confirma un pago bancario. Ante un resultado incierto por pérdida de conexión, falta un contrato de idempotencia o consulta que permita reintentar con seguridad.
 - El historial del comprador solo consulta `ventas/usuario/{idUsuario}` con el ID de la sesión entregada al componente. Reutiliza el detalle del listado, al igual que el panel. Activarlo en modo API exige que el backend verifique la titularidad y que el vendedor reciba únicamente los campos autorizados.
+
+## Autenticación y sesión del bloque 4
+
+La consulta de solo lectura de las ramas locales y remotas confirmó `3b3f209` en `main` y `backend`. El código mantiene el login que compara contraseñas directamente, el CORS abierto de los controladores y las consultas de ventas por ID de usuario sin comprobación de titularidad. El bloque 4 dejó preparada la sesión en React con un proveedor abstracto. La aplicación omite ese proveedor hasta confirmar un backend y una instancia autorizados.
+
+### Interfaz interna del frontend
+
+El futuro adaptador implementará `restaurar({ signal })`, `iniciar(credenciales, { signal })` y `cerrar({ signal })`. Estos son métodos JavaScript, no rutas ni formatos de respuesta del backend. `restaurar` devuelve `null` si el servidor confirma que no hay sesión. Una identidad válida expone internamente `id`, `nombre`, `rol` e `idDirecciones` cuando el servidor haya confirmado dichas direcciones. El frontend conserva esos campos en memoria y deja el transporte y la persistencia de credenciales al contrato de autenticación que apruebe el equipo. `ErrorSesion` permite al adaptador distinguir expiración, revocación e identidad inválida cuando el servidor proporcione esa distinción.
+
+| Resultado | Comportamiento del frontend |
+| --- | --- |
+| Restauración en curso | La guarda muestra el estado de comprobación y deja sin montar el recurso privado. |
+| Login `401` | Muestra credenciales inválidas y permite corregirlas. |
+| Restauración `401` | Tratar como sesión ausente. Un motivo explícito permite distinguir revocación o expiración. |
+| Solicitud privada `401` | Invalida la identidad y cancela las demás solicitudes privadas. Un `401` genérico no se interpreta como expiración confirmada. |
+| Solicitud privada `403` | Mantiene la identidad y entrega el error al consumidor. |
+| Fallo de red o cancelación de solicitud privada | Mantiene la identidad, propaga el error y permite decidir en la vista. |
+| Cierre de sesión | Oculta la identidad y cancela solicitudes privadas al comenzar. Si la revocación no se confirma por error de comunicación, mantiene cerrado el acceso y permite reintentar explícitamente. |
+
+La guarda de transporte deniega por defecto las operaciones que carecen de regla. El vendedor puede consultar el listado de órdenes y el administrador puede gestionar productos y consultar usuarios y órdenes. Para historial y compra se exige el ID de la identidad comprobada y, al registrar una venta, una dirección verificada de esa identidad. El backend debe repetir estas verificaciones. Los roles desconocidos se quedan sin recursos privados. Los errores no provocan renovación automática ni repetición de escrituras.
+
+### Conexión pendiente por archivo
+
+1. Crear un adaptador de autenticación cuando se publiquen las operaciones de inicio, comprobación de identidad, renovación y cierre, con respuestas y semántica `401` y `403` verificadas. Si usa cookies HttpOnly, aplicar las reglas confirmadas de origen, credenciales y CSRF. Si usa Bearer, aplicar el mecanismo de transporte, vencimiento y renovación confirmado. No usar el login anterior como sesión segura.
+2. En `src/App.jsx`, entregar ese adaptador a `useSesionApi` y usar su identidad para `MainLayout`, el panel y las guardas de cuenta. Conectar `AdminProductsApi`, `UsuariosApi`, `AdminOrders`, `MisCompras` y `Checkout` solo después de comprobar identidad y permisos. Cargar direcciones de la cuenta mediante el contrato real para construir el comprador. El registro público requerirá su propio transporte aprobado, con rol asignado en el servidor.
+3. Usar `sesionApi.proteger(transporteAutorizado)` como `solicitarRestringido` de `crearServiciosRest` cuando se confirmen las operaciones privadas. El transporte concreto debe seguir reutilizando `src/services/api.js`. Confirmar el método de renovación y coordinar una única renovación en curso si el contrato la necesita. Antes de habilitar el POST de ventas, confirmar la política de idempotencia o recuperación ante resultados inciertos.
+4. Repetir en Spring Boot las pruebas de recarga, caducidad, revocación, cierre, roles, titularidad y CORS. Registrar en Swagger las operaciones efectivas y capturar su evidencia sin exponer credenciales.
+
+### Entorno de integración aislado
+
+El repositorio exige Java 21 y trae Maven Wrapper. La terminal local seleccionaba Java 8 y no se encontró una instancia local verificada en los puertos esperados. Para un entorno futuro autorizado, preparar una base PostgreSQL desechable con sus propios datos ficticios y un usuario limitado a esa base. Comprobar que `DB_URL`, `DB_USER` y `DB_PASSWORD` de esa sesión de terminal apuntan al entorno aislado antes de ejecutar `mvnw.cmd spring-boot:run` con Java 21 desde el repositorio del backend. `ddl-auto: update` puede modificar el esquema elegido. Mantener las variables fuera del frontend, de Git y de las capturas. Con el servicio listo, verificar primero el origen de Vite, Swagger y lecturas públicas. Las escrituras requieren además autorización específica para esa base de pruebas y autenticación efectiva. Este procedimiento quedó documentado y aún no se ejecutó.

@@ -1,0 +1,52 @@
+<!doctype html>
+<html lang="es-CL">
+<head>
+  <meta charset="utf-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1">
+  <title>Sesión y restricciones de ChileGol Store</title>
+  <style>
+    body { margin: 0 auto; padding: 2rem 1rem; max-width: 72rem; color: #16231d; font: 1rem/1.5 system-ui, sans-serif; }
+    figure { margin: 2.5rem 0; break-inside: avoid; }
+    figcaption { margin-bottom: .5rem; }
+    img { display: block; max-width: 100%; height: auto; box-sizing: border-box; border: 1px solid #000; }
+    p { max-width: 78ch; }
+  </style>
+</head>
+<body>
+  <main>
+    <h1>Sesión y restricciones en ChileGol Store</h1>
+    <p>Bloque 4 de EV3. Estas figuras documentan controles del frontend para IE3.3.5 e IE3.3.6. Las dos primeras muestran la compilación API con la autenticación bloqueada. Las siguientes muestran la demostración local y una prueba de componentes con un proveedor simulado. Las identidades son ficticias.</p>
+
+    <figure>
+      <figcaption><strong>Figura 1.</strong> Inicio de sesión API bloqueado</figcaption>
+      <img src="01-api-login-bloqueado.png" alt="Página de inicio de sesión API que informa que falta autenticación segura">
+      <p><strong>Nota.</strong> La compilación API carece de proveedor de autenticación real. La pantalla explica el bloqueo y mantiene oculto el formulario de credenciales.</p>
+    </figure>
+    <figure>
+      <figcaption><strong>Figura 2.</strong> Sesión demo aislada del modo API</figcaption>
+      <img src="02-api-sesion-demo-aislada.png" alt="Acceso directo a usuarios API con aviso de autorización pendiente">
+      <p><strong>Nota.</strong> Se abrió la URL directamente con una sesión administrativa de demostración presente en el navegador. No hubo solicitud privada ni acceso al panel.</p>
+    </figure>
+    <figure>
+      <figcaption><strong>Figura 3.</strong> Vendedor tras recarga en demostración</figcaption>
+      <img src="03-demo-vendedor-restriccion.png" alt="Vendedor en el listado de productos con aviso de acceso restringido">
+      <p><strong>Nota.</strong> Se ingresó con una cuenta ficticia, se recargó la vista y se intentó abrir Usuarios directamente. El vendedor conservó únicamente Productos y Órdenes.</p>
+    </figure>
+    <figure>
+      <figcaption><strong>Figura 4.</strong> Ruta protegida tras cerrar la sesión de demostración</figcaption>
+      <img src="04-demo-cierre-y-ruta-protegida.png" alt="Formulario de demostración vacío con aviso de que el acceso al panel requiere iniciar sesión">
+      <p><strong>Nota.</strong> El cierre retiró la sesión local. Al volver a escribir la URL de Usuarios, el navegador mostró la pantalla de acceso.</p>
+    </figure>
+    <figure>
+      <figcaption><strong>Figura 5.</strong> Comprobación pendiente en una prueba de componente</figcaption>
+      <img src="05-componente-comprobacion.png" alt="Guarda del recurso privado en espera de la respuesta simulada de comprobación">
+      <p><strong>Nota.</strong> La prueba mantuvo pendiente la respuesta de un proveedor ficticio. La guarda mostró el aviso de espera y el recurso privado quedó sin montar.</p>
+    </figure>
+    <figure>
+      <figcaption><strong>Figura 6.</strong> Permiso denegado al vendedor simulado</figcaption>
+      <img src="06-componente-vendedor-denegado.png" alt="La guarda informa que el rol no autoriza el acceso al recurso">
+      <p><strong>Nota.</strong> Al resolver la comprobación como vendedor ficticio, la interfaz denegó el recurso de usuarios. La prueba de componente se ejecutó sin contactar Spring Boot.</p>
+    </figure>
+  </main>
+</body>
+</html>

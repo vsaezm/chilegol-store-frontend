@@ -42,6 +42,7 @@ Rama de desarrollo: ev3-frontend.
 - [x] Revisar la pauta oficial completa y sus cuatro anexos y comprobar el transporte REST con HTTP local de pruebas.
 - [x] Centralizar permisos y verificar restricciones, listado y detalle de órdenes en modo demostración.
 - [x] Integrar las interfaces públicas con el cliente REST y verificar los flujos protegidos con un transporte simulado.
+- [x] Centralizar la sesión API y verificar su ciclo, las guardas y el aislamiento respecto de la demostración.
 
 ## Commits de EV3
 
@@ -66,6 +67,8 @@ docs(ev3): documentar instrucciones y estado del frontend
 `09bb6ee` — Restringir el acceso por rol y consultar órdenes en modo demostración.
 
 `e440f80` — Integrar el catálogo y preparar los flujos REST de compra y gestión.
+
+`7918ab5` — Centralizar la sesión API y restringir las operaciones privadas.
 
 ## Paso 16 · Imágenes de la tienda
 
@@ -130,10 +133,10 @@ Se revisaron las diez páginas de la pauta, las tres páginas del Anexo 1 y los 
 | --- | --- | --- |
 | IE3.1.1 / IE3.1.2 · Backend, datos y lógica (8% / 12%) | Entidades y lógica de ventas revisadas en el código. | Verificar en un entorno aislado la conexión, las relaciones y la lógica de negocio. El Anexo 1 menciona MySQL, Oracle Cloud y Firebase. Confirmar con el docente si el PostgreSQL de ChileGol se acepta para la entrega. |
 | IE3.2.1 / IE3.2.3 · API REST, CRUD y Swagger (8% / 12%) | 22 operaciones versionadas verificadas en el código. Productos declara las cuatro operaciones CRUD. | Abrir Swagger en el entorno de prueba y verificar las operaciones requeridas, incluidas las escrituras autorizadas. |
-| IE3.2.2 / IE3.2.4 · Integración REST y flujo de datos (6% / 10%) | Las vistas públicas consumen el contrato REST. Hay pruebas de componentes, `fetch` simulado y HTTP local, además de evidencia de catálogo, detalle, error y reintento. | Repetir la integración y sus capturas contra Spring Boot en una instancia aislada. Los flujos protegidos requieren autorización efectiva. |
+| IE3.2.2 / IE3.2.4 · Integración REST y flujo de datos (6% / 10%) | Lecturas públicas verificadas con HTTP local. El bloque 4 probó con `fetch` simulado el control de solicitudes restringidas, `401`, `403` y la ausencia de reintento de ventas. | Repetir la integración y sus capturas contra Spring Boot en una instancia aislada. Los flujos protegidos requieren autorización efectiva. |
 | IE3.3.1 / IE3.3.4 · JWT y roles en backend (6% / 10%) | El código revisado devuelve un usuario en el login. | Verificar JWT real, su generación, validación y renovación segura, y la autorización de los recursos por rol. |
-| IE3.3.2 / IE3.3.5 · Sesión segura del frontend (6% / 8%) | La sesión actual corresponde al modo demostración. | Integrar el contrato seguro y comprobar persistencia tras recarga, expiración, renovación y cierre de sesión. |
-| IE3.3.3 / IE3.3.6 · Restricciones del frontend (6% / 8%) | Matriz centralizada, guardas de rutas, menús y acciones. Pruebas desde `App` verifican los tres roles, visitante y rol desconocido. Las figuras del bloque 2 documentan el comportamiento en demostración. | Repetir los casos con sesiones verificadas por el backend y comprobar que el servidor también deniega las solicitudes no autorizadas. |
+| IE3.3.2 / IE3.3.5 · Sesión segura del frontend (6% / 8%) | Ciclo central de sesión, restauración al volver a montar, expiración, revocación y cierre verificados con un proveedor simulado. En la demo se comprobó la recarga local en Edge. | Conectar el contrato seguro y comprobar persistencia tras recarga, expiración, renovación y cierre de sesión contra Spring Boot. |
+| IE3.3.3 / IE3.3.6 · Restricciones del frontend (6% / 8%) | Guardas, menú, formularios y acciones verificados en demostración. Pruebas del bloque 4 cubren verificación previa al montaje, roles, titularidad e incompatibilidad de sesión y carrito demo con la API. | Repetir los casos con sesiones verificadas por el backend y comprobar que el servidor también deniega las solicitudes no autorizadas. |
 
 Para la entrega final faltan preparar los enlaces públicos y los archivos comprimidos de ambos proyectos, completar el ERS, el documento de integración, la tabla de APIs y el manual con capturas de los flujos reales. El Anexo 1 contempla 15 minutos de presentación y 5 minutos de preguntas. Las plantillas oficiales aportan la estructura de la evidencia. El [contrato REST](CONTRATO_BACKEND_EV3.md) recopila los datos específicos de ChileGol disponibles para completarla.
 
@@ -203,6 +206,24 @@ Las ramas remotas `main` y `backend` de Benjamín apuntan a `3b3f209`, igual que
 
 IE3.2.2 queda implementado en las interfaces de lectura y verificado con HTTP de pruebas. IE3.2.4 tiene flujo documentado de solicitud, respuesta, adaptación y presentación, incluidos éxito y error. En Edge `157.0.4341.60` se verificaron por separado las compilaciones de API y demostración. El servidor HTTP local, en un origen distinto, recibió 14 solicitudes `GET` de catálogo, ubicación y verificación de carrito. Se comprobó un `503` y la recuperación con reintento. El [documento de evidencias](evidencias/bloque-3/index.html) contiene 10 figuras revisadas con datos ficticios y borde negro de 1 px. Falta repetir las pruebas y las capturas de integración con Spring Boot.
 
+## Bloque 4 · Autenticación y autorización
+
+`src/services/sesionApi.js` mantiene en memoria una identidad normalizada. El futuro proveedor se conecta con `useSesionApi`. `LoginApi` y `AccesoApi` consumen el mismo estado y distinguen comprobación inicial, sesión ausente, autenticación, cierre, identidad inválida o revocada, expiración confirmada, acceso denegado y error de comunicación. Las páginas privadas esperan una identidad antes de montarse. La demo conserva la sesión local para sus propias vistas. Cambiar de modo remonta la aplicación y recupera únicamente su propio carrito y tipo de sesión.
+
+`src/services/permisosApi.js` usa el mapa de permisos existente para controlar las operaciones privadas. Usuario y dirección deben corresponder a la identidad verificada para registrar una venta. El historial se limita al identificador del comprador. La guarda conserva la sesión ante `403`, fallos de red y cancelaciones. Invalida tras un `401` de una solicitud privada vigente. El cierre oculta la identidad y cancela solicitudes en curso. Una respuesta tardía de una sesión anterior queda descartada. Los envíos de venta se ejecutan una vez y requieren decisión explícita para reintentar.
+
+Las consultas de solo lectura confirmaron que `main` y `backend` de GitHub siguen en `3b3f209`. La copia local está en ese commit. El login backend todavía compara contraseñas directamente y carece de Spring Security, JWT, restauración verificada, renovación y cierre. Los controladores usan CORS abierto. No se encontró una instancia local de integración verificada ni se inició Spring Boot ni se contactó Neon. La aplicación mantiene bloqueados los datos y operaciones privadas reales. La URL y el contrato de un backend autenticado siguen pendientes. «No tengo información segura sobre esto».
+
+### Pruebas y cobertura
+
+Pasaron **127/127 pruebas** en Edge Headless, incluidas las 105 previas y 22 nuevas. El ciclo de sesión y las vistas se probaron con un proveedor simulado. La prueba de transporte reutiliza `crearClienteApi` con `fetch` simulado para `401`, `403`, red y cancelación. También se verificaron los límites de roles y titularidad y los efectos tardíos de peticiones de sesiones anteriores. Pasaron ESLint, `git diff --check` y la compilación de Vite 8.3.4 con 84 módulos en 338 ms. La primera verificación de lint detectó un import de pruebas sin uso. La ejecución final verificó su uso en la prueba del `401` tardío.
+
+| Sentencias | Ramas | Funciones | Líneas |
+| --- | --- | --- | --- |
+| 76.01% (903/1188) | 73.04% (813/1113) | 79.94% (311/389) | 79.41% (787/991) |
+
+Las [seis figuras del bloque 4](evidencias/bloque-4/index.html) muestran el bloqueo API con sesión demo presente, la recarga y el cierre de sesión de demostración, y la guarda en espera y la denegación en una prueba de componente. Se verificaron en Edge `157.0.4341.60`. Junto con los bloques 2 y 3 hay 28 figuras. Las capturas distinguen demostración, pruebas de componente e interfaces API cerradas. La evidencia real de Spring Boot sigue pendiente.
+
 ## Modelo conceptual de datos
 
 Entidades identificadas en el diseño del equipo:
@@ -249,8 +270,9 @@ Los atributos, tipos y endpoints revisados en el código local se detallan en el
 - Node.js 24.22.0 emite `DEP0060` durante las pruebas. Karma 6.4.4 utiliza `http-proxy` 1.18.1 para servir su proxy y esa dependencia llama a `util._extend`. Las versiones figuran en el árbol local de npm.
 - La tienda de demostración usa el catálogo local de EP2. El modo API consulta los datos públicos de la base configurada. Las pruebas de red usan respuestas simuladas o servidores HTTP locales de pruebas y quedan pendientes las pruebas contra Spring Boot.
 
-## Inicio del bloque 4
+## Integración pendiente y preparación del bloque 5
 
-1. Acordar con Benjamín una instancia de prueba aislada, su URL y los datos de prueba. Verificar allí productos, categorías, equipos, CORS, errores y origen real de las imágenes. Sobre la URL activa y los datos desplegados, «No tengo información segura sobre esto».
-2. Confirmar el contrato de login, identidad actual, formato y transporte del JWT, vencimiento, renovación y cierre de sesión. Definir el comportamiento ante `401` y `403` y la configuración CORS para el transporte acordado. El servidor debe codificar contraseñas, asignar el rol del registro y controlar permisos y titularidad.
-3. Verificar la persistencia de sesión tras recarga y repetir la matriz de roles con sesiones reales. Confirmar dirección propia, estado inicial de venta, consistencia de stock y manejo de envíos repetidos antes de habilitar escrituras. Completar evidencia contra Spring Boot y el manual de los flujos aprobados.
+1. Acordar con Benjamín la instancia aislada y los datos ficticios de prueba. El [contrato REST](CONTRATO_BACKEND_EV3.md) documenta el procedimiento de arranque y la configuración privada que debe permanecer fuera del frontend.
+2. Benjamín debe publicar y verificar el contrato de login, identidad, JWT, vencimiento, renovación y cierre de sesión. Debe confirmar `401`, `403`, CORS y, según el transporte elegido, CSRF. También debe garantizar hash de contraseñas, asignación del rol del registro, permisos, titularidad y consistencia de stock.
+3. Conectar el proveedor a `useSesionApi` en `App.jsx`, inyectar el transporte autorizado en `crearServiciosRest` y usar la identidad verificada en las vistas protegidas. Probar la recarga, los tres roles, el estado inicial de venta y la recuperación ante resultados inciertos. Los puntos de conexión por archivo quedaron en el contrato.
+4. El bloque 5 puede consolidar ERS, manual, tabla de APIs y material de presentación con las evidencias existentes. El resultado de seguridad e integración efectiva sigue pendiente de las pruebas con Spring Boot y de las capturas reales.

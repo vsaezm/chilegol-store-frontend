@@ -81,6 +81,12 @@ Para consultar una instancia de prueba autorizada, copia `.env.example` a `.env.
 
 El modo API consulta destacados, catálogo, filtros, detalle de producto, precio y stock del carrito, regiones y comunas. Guarda los IDs y cantidades de su carrito en una clave separada. Si falla una consulta, verás el error y la opción de reintentar. La revisión local del backend no encontró JWT ni autorización por rol. La sesión, las escrituras, los datos privados, el registro API y la confirmación de ventas permanecen bloqueados en la aplicación conectada. Los contratos y las pruebas se detallan en [Contrato REST de EV3](docs/CONTRATO_BACKEND_EV3.md).
 
+## Sesión y permisos
+
+En API, `useSesionApi` mantiene la identidad comprobada en memoria. `AccesoApi` espera la verificación de sesión antes de montar una ruta privada y aplica el mapa de `src/data/permisos.js`. Las operaciones REST privadas pasan por un guard de identidad, rol y titularidad que se probó con dobles. La compilación de la tienda carece de un proveedor real de sesión. Una cuenta demo solo controla las vistas locales de demostración.
+
+Al conectar el proveedor, la recarga deberá recuperar la identidad desde el servidor. El frontend distingue falta de sesión, expiración confirmada, acceso denegado y fallos de comunicación. Los requisitos que debe confirmar el backend y los puntos de conexión están en [Contrato REST de EV3](docs/CONTRATO_BACKEND_EV3.md).
+
 ## Validaciones de los formularios
 
 Son las mismas de la versión 1 (`src/utils/validaciones.js`), aplicadas con react-hook-form:
