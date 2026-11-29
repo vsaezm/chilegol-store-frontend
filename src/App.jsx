@@ -5,6 +5,7 @@ import { leerCarrito, guardarCarrito } from './data/carrito';
 import { getSesion, cerrarSesion, refrescarSesion } from './data/users';
 import MainLayout from './components/templates/MainLayout';
 import AdminLayout from './components/templates/AdminLayout';
+import AccesoPanel from './components/templates/AccesoPanel';
 import Home from './pages/Home';
 import Products from './pages/Products';
 import ProductDetail from './pages/ProductDetail';
@@ -19,6 +20,8 @@ import Register from './pages/Register';
 import AdminDashboard from './pages/AdminDashboard';
 import AdminProducts from './pages/AdminProducts';
 import AdminUsers from './pages/AdminUsers';
+import AdminOrders from './pages/AdminOrders';
+import { ventasDemo } from './services/ventasDemo';
 
 export default function App() {
   const [productos, setProductos] = useState(getProductos);
@@ -109,9 +112,16 @@ export default function App() {
             />
           }
         >
-          <Route index element={<AdminDashboard />} />
-          <Route path="productos" element={<AdminProducts />} />
-          <Route path="usuarios" element={<AdminUsers />} />
+          <Route index element={<AccesoPanel permiso="resumen"><AdminDashboard /></AccesoPanel>} />
+          <Route path="productos" element={<AccesoPanel permiso="productos"><AdminProducts /></AccesoPanel>} />
+          <Route path="productos/:id" element={
+            <AccesoPanel permiso="productos"><ProductDetail productos={productos} administrativo /></AccesoPanel>
+          } />
+          <Route path="usuarios" element={<AccesoPanel permiso="usuarios"><AdminUsers /></AccesoPanel>} />
+          <Route path="ordenes/:id?" element={
+            <AccesoPanel permiso="ordenes"><AdminOrders servicio={ventasDemo} /></AccesoPanel>
+          } />
+          <Route path="*" element={<AccesoPanel permiso="" />} />
         </Route>
       </Routes>
     </HashRouter>

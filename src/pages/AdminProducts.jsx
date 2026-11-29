@@ -25,7 +25,7 @@ function EtiquetaEstado({ producto }) {
 
 export default function AdminProducts() {
   const { permisos, onProductosCambiados } = useOutletContext();
-  const puedeEditar = permisos.productos === 'crud';
+  const puedeEditar = permisos.gestionarProductos;
 
   const [productos, setProductos] = useState(getProductos);
   const [parametros, setParametros] = useSearchParams();
@@ -58,6 +58,7 @@ export default function AdminProducts() {
   }
 
   function guardar(datos) {
+    if (!puedeEditar) return { ok: false, error: 'Tu rol no puede modificar productos.' };
     if (existeCodigo(datos.codigo, enEdicion?.id ?? null)) {
       return { ok: false, campo: 'codigo', error: `Ya existe otro producto con el código ${datos.codigo.trim().toUpperCase()}.` };
     }
@@ -73,6 +74,7 @@ export default function AdminProducts() {
   }
 
   function confirmarEliminar(producto) {
+    if (!puedeEditar) return;
     eliminarProducto(producto.id);
     setPorEliminar(null);
     refrescar(`Producto eliminado: ${producto.nombre}.`);
@@ -114,7 +116,7 @@ export default function AdminProducts() {
               <th scope="col">Precio</th>
               <th scope="col">Stock</th>
               <th scope="col">Estado</th>
-              <th scope="col">Acciones</th>
+              {puedeEditar && <th scope="col">Acciones</th>}
             </tr>
           </thead>
           <tbody>
@@ -122,12 +124,12 @@ export default function AdminProducts() {
               <tr key={p.id}>
                 <td><Image className="tabla__miniatura" src={resolverImagen(p.imagen)} alt={p.nombre} /></td>
                 <td>{p.codigo}</td>
-                <td>{p.nombre}</td>
+                <td><Link to={`/admin/productos/${p.id}`} aria-label={`Ver ${p.nombre}`}>{p.nombre}</Link></td>
                 <td>{p.categoria}</td>
                 <td>{formatearPrecio(p.precio)}</td>
                 <td>{p.stock}</td>
                 <td><EtiquetaEstado producto={p} /></td>
-                <td>
+                {puedeEditar && <td>
                   {porEliminar === p.id ? (
                     <div className="tabla__confirmar">
                       <span>¿Eliminar {p.nombre}?</span>
@@ -136,26 +138,23 @@ export default function AdminProducts() {
                     </div>
                   ) : (
                     <div className="tabla__acciones">
-                      <Link className="boton boton--secundario boton--pequeno" to={`/products/${p.id}`}>Ver</Link>
-                      {puedeEditar && (
-                        <>
-                          <Button variant="secundario" className="boton--pequeno" onClick={() => abrirEdicion(p.id)}>
-                            Editar<span className="solo-lectores"> {p.nombre}</span>
-                          </Button>
-                          <Button variant="peligro" className="boton--pequeno" onClick={() => setPorEliminar(p.id)}>
-                            Eliminar<span className="solo-lectores"> {p.nombre}</span>
-                          </Button>
-                        </>
-                      )}
+                      <Button variant="secundario" className="boton--pequeno" onClick={() => abrirEdicion(p.id)}>
+                        Editar<span className="solo-lectores"> {p.nombre}</span>
+                      </Button>
+                      <Button variant="peligro" className="boton--pequeno" onClick={() => setPorEliminar(p.id)}>
+                        Eliminar<span className="solo-lectores"> {p.nombre}</span>
+                      </Button>
                     </div>
                   )}
-                </td>
+                </td>}
               </tr>
             ))}
           </tbody>
         </table>
       </div>
-      {productos.length === 0 && <p className="aviso su-20">No hay productos. Crea el primero con "Nuevo producto".</p>}
+      {productos.length === 0 && (
+        <p className="aviso su-20">No hay productos.{puedeEditar && ' Crea el primero con "Nuevo producto".'}</p>
+      )}
     </>
   );
 }

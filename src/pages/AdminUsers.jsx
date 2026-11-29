@@ -1,7 +1,7 @@
 // Gestión de usuarios (solo Administrador). Nadie se elimina ni cambia su propio perfil.
 
 import { useState } from 'react';
-import { Navigate, useOutletContext, useSearchParams } from 'react-router-dom';
+import { useOutletContext, useSearchParams } from 'react-router-dom';
 import Button from '../components/atoms/Button';
 import UserForm from '../components/organisms/UserForm';
 import {
@@ -27,10 +27,6 @@ export default function AdminUsers() {
   const [porEliminar, setPorEliminar] = useState(null);
   const [aviso, setAviso] = useState('');
 
-  if (permisos.usuarios === 'ninguno') {
-    return <Navigate to="/admin" replace state={{ aviso: 'Tu rol no tiene acceso al módulo de usuarios.' }} />;
-  }
-
   const idEditar = parametros.get('editar');
   const enEdicion = idEditar ? usuarios.find((u) => u.id === Number(idEditar)) : null;
   const formularioAbierto = parametros.has('nuevo') || Boolean(enEdicion);
@@ -41,6 +37,7 @@ export default function AdminUsers() {
   }
 
   function guardar(datos) {
+    if (!permisos.usuarios) return { ok: false, error: 'Tu rol no puede modificar usuarios.' };
     if (existeRunOCorreo(datos.run, datos.correo, enEdicion?.id ?? null)) {
       return { ok: false, error: 'Ya existe otro usuario con ese RUN o ese correo.' };
     }
@@ -59,6 +56,7 @@ export default function AdminUsers() {
   }
 
   function confirmarEliminar(u) {
+    if (!permisos.usuarios || u.id === sesion.id) return;
     eliminarUsuario(u.id);
     setPorEliminar(null);
     refrescar(`Usuario eliminado: ${u.nombre} ${u.apellidos}.`);
@@ -73,6 +71,7 @@ export default function AdminUsers() {
         )}
       </div>
 
+      <p className="aviso mb-4">Los cambios de usuarios se guardan en este navegador.</p>
       {aviso && <p className="aviso mb-4" role="status">{aviso}</p>}
 
       {formularioAbierto && (

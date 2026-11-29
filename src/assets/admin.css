@@ -43,10 +43,27 @@
   min-width: 0;
 }
 
+.panel__modo {
+  margin-bottom: 12px;
+  color: var(--tinta-media);
+  font-size: 14px;
+}
+
 /* Los textos .solo-lectores de los botones son position: absolute; así quedan
    dentro de la tabla con scroll y no ensanchan la página en el celular */
 .tabla-envoltorio {
   position: relative;
+}
+
+.tabla.tabla--detalle-orden {
+  min-width: 0;
+}
+
+@media (max-width: 480px) {
+  .tabla--detalle-orden th,
+  .tabla--detalle-orden td {
+    padding: 8px;
+  }
 }
 
 /* Tarjetas con números del resumen */

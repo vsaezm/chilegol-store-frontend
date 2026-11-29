@@ -1,3 +1,5 @@
+import { nombreDeRol } from '../data/permisos';
+
 function respuestaInvalida(campo) {
   return new TypeError(`Respuesta de la API inválida: ${campo}.`);
 }
@@ -100,12 +102,6 @@ function adaptarDireccion(datos) {
   };
 }
 
-const tiposPorRol = new Map([
-  ['ADMIN', 'Administrador'],
-  ['VENDEDOR', 'Vendedor'],
-  ['CLIENTE', 'Cliente'],
-]);
-
 export function adaptarUsuario(datos) {
   const usuario = objeto(datos, 'usuario');
   const rol = adaptarCatalogo(usuario.rol, 'idRol');
@@ -116,7 +112,7 @@ export function adaptarUsuario(datos) {
     nombre: texto(usuario.nombre, 'nombre'),
     apellidos: texto(usuario.apellido, 'apellido'),
     correo: texto(usuario.correo, 'correo'),
-    tipo: tiposPorRol.get(rol.nombre) ?? null,
+    tipo: nombreDeRol(rol),
     rol,
     direccion: principal ? `${principal.calle} ${principal.numero}${principal.detalle ? `, ${principal.detalle}` : ''}` : '',
     comuna: principal?.comuna.nombre ?? '',

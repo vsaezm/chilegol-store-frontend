@@ -3,6 +3,7 @@
 import { startTransition } from 'react';
 import { Link, NavLink, useNavigate } from 'react-router-dom';
 import logoCgs from '../../assets/logo-cgs.svg';
+import { nombreDeRol } from '../../data/permisos';
 
 export default function AdminSidebar({ usuario, permisos, onLogout }) {
   const navigate = useNavigate();
@@ -18,18 +19,19 @@ export default function AdminSidebar({ usuario, permisos, onLogout }) {
 
   return (
     <aside className="lateral">
-      <Link className="lateral__marca" to="/admin">
+      <Link className="lateral__marca" to={permisos.inicio}>
         <img src={logoCgs} alt="" width="32" height="32" />
         <span>ChileGol admin</span>
       </Link>
 
       <nav aria-label="Módulos de administración">
         <ul className="lateral__menu">
-          <li><NavLink to="/admin" end>Resumen</NavLink></li>
-          {permisos.productos !== 'ninguno' && (
+          {permisos.resumen && <li><NavLink to="/admin" end>Resumen</NavLink></li>}
+          {permisos.productos && (
             <li><NavLink to="/admin/productos">Productos</NavLink></li>
           )}
-          {permisos.usuarios !== 'ninguno' && (
+          {permisos.ordenes && <li><NavLink to="/admin/ordenes">Órdenes</NavLink></li>}
+          {permisos.usuarios && (
             <li><NavLink to="/admin/usuarios">Usuarios</NavLink></li>
           )}
         </ul>
@@ -37,8 +39,8 @@ export default function AdminSidebar({ usuario, permisos, onLogout }) {
 
       <div className="lateral__sesion">
         <p>{usuario.nombre}</p>
-        <p><span className="lateral__rol">{usuario.rol}</span></p>
-        <Link to="/">Ver la tienda</Link>
+        <p><span className="lateral__rol">{nombreDeRol(usuario.rol)}</span></p>
+        {permisos.tienda && <Link to="/">Ver la tienda</Link>}
         <button type="button" className="lateral__salir" onClick={salir}>Cerrar sesión</button>
       </div>
     </aside>

@@ -2,21 +2,13 @@
 // Cuentas de prueba (clave 1234): admin@duoc.cl, vendedor@duoc.cl, cliente@gmail.com.
 
 import { leer, guardar, borrar, siguienteId } from './storage';
+export { roles } from './permisos';
 
 const CLAVE_USUARIOS = "cgs_usuarios";
 const CLAVE_SESION = "cgs_sesion";
 
 // Clave inicial de los usuarios creados desde el panel
 export const CLAVE_INICIAL = "1234";
-
-export const roles = ["Administrador", "Vendedor", "Cliente"];
-
-// Permisos de cada rol en el panel
-export const PERMISOS = {
-  Administrador: { productos: "crud", usuarios: "crud" },
-  Vendedor: { productos: "lectura", usuarios: "ninguno" },
-  Cliente: { productos: "ninguno", usuarios: "ninguno" },
-};
 
 export const usuariosIniciales = [
   {
@@ -181,7 +173,8 @@ export function guardarSesion(usuario) {
 }
 
 export function getSesion() {
-  return leer(CLAVE_SESION, null);
+  const sesion = leer(CLAVE_SESION, null);
+  return typeof sesion?.nombre === 'string' ? sesion : null;
 }
 
 // Vuelve a leer al usuario conectado (por si lo editaron o lo eliminaron)
@@ -200,8 +193,4 @@ export function refrescarSesion() {
 
 export function cerrarSesion() {
   borrar(CLAVE_SESION);
-}
-
-export function permisosDe(rol) {
-  return PERMISOS[rol] ?? PERMISOS.Cliente;
 }

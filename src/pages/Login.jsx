@@ -1,4 +1,4 @@
-// Inicio de sesión. Admin y Vendedor van al panel; Cliente vuelve a donde estaba.
+// Acceso al modo demostración con cuentas locales de prueba.
 
 import { useState } from 'react';
 import { useForm } from 'react-hook-form';
@@ -8,6 +8,7 @@ import Input from '../components/atoms/Input';
 import FormGroup from '../components/molecules/FormGroup';
 import logoCgs from '../assets/logo-cgs.svg';
 import { autenticar, guardarSesion } from '../data/users';
+import { permisosDe } from '../data/permisos';
 import { validarCorreo, validarClave, DOMINIOS_PERMITIDOS } from '../utils/validaciones';
 
 const CUENTAS_DE_PRUEBA = [
@@ -35,11 +36,7 @@ export default function Login({ onLogin }) {
     const sesion = guardarSesion(usuario);
     if (onLogin) onLogin(sesion);
 
-    if (sesion.rol === 'Cliente') {
-      navigate(location.state?.desde ?? '/', { replace: true });
-    } else {
-      navigate('/admin', { replace: true });
-    }
+    navigate(permisosDe(sesion.rol).inicio, { replace: true });
   };
 
   return (
@@ -57,6 +54,7 @@ export default function Login({ onLogin }) {
 
           <div className="formulario__cuerpo">
             {aviso && <p className="aviso" role="status">{aviso}</p>}
+            <p className="formulario__nota">Modo demostración. Usa las cuentas de prueba.</p>
 
             <FormGroup id="correo" label="Correo" ayuda={`Solo ${DOMINIOS_PERMITIDOS}.`} error={errors.correo?.message}>
               <Input type="email" maxLength={100} autoComplete="email" {...register('correo', { validate: validarCorreo })} />

@@ -3,30 +3,32 @@ import Button from '../components/atoms/Button';
 import { Image } from '../components/atoms/Image';
 import { resolverImagen } from '../data/products';
 
-export default function ProductDetail({ productos, onAgregar }) {
+export default function ProductDetail({ productos, onAgregar, administrativo = false }) {
   const { id } = useParams();
   const producto = productos.find((p) => p.id === Number(id));
+  const listado = administrativo ? '/admin/productos' : '/productos';
+  const Contenedor = administrativo ? 'div' : 'main';
 
   if (!producto) {
     return (
-      <main className="seccion">
+      <Contenedor className="seccion">
         <div className="contenedor centrado">
           <h2>Producto no encontrado</h2>
           <p>La camiseta que buscas no existe o fue retirada del catálogo.</p>
           <div className="su-20">
-            <Link to="/productos" className="boton boton--principal">Volver al Catálogo</Link>
+            <Link to={listado} className="boton boton--principal">{administrativo ? 'Volver a productos' : 'Volver al Catálogo'}</Link>
           </div>
         </div>
-      </main>
+      </Contenedor>
     );
   }
 
   return (
-    <main className="seccion">
+    <Contenedor className={administrativo ? undefined : 'seccion'}>
       <div className="contenedor">
         <ul className="migas">
-          <li><Link to="/">Inicio</Link></li>
-          <li><Link to="/productos">Productos</Link></li>
+          {!administrativo && <li><Link to="/">Inicio</Link></li>}
+          <li><Link to={listado}>Productos</Link></li>
           <li>{producto.nombre}</li>
         </ul>
 
@@ -41,7 +43,7 @@ export default function ProductDetail({ productos, onAgregar }) {
             <p className="detalle__precio">${producto.precio?.toLocaleString('es-CL')}</p>
             <p className="detalle__descripcion">{producto.descripcion}</p>
 
-            <div className="detalle__compra">
+            {!administrativo && <div className="detalle__compra">
               <Button
                 variant="principal"
                 onClick={() => onAgregar(producto)}
@@ -49,7 +51,7 @@ export default function ProductDetail({ productos, onAgregar }) {
               >
                 {producto.stock <= 0 ? "Agotado" : "Agregar al Carrito"}
               </Button>
-            </div>
+            </div>}
 
             <div className="detalle__ficha">
               <dl>
@@ -66,7 +68,7 @@ export default function ProductDetail({ productos, onAgregar }) {
           </div>
         </div>
       </div>
-    </main>
+    </Contenedor>
   );
 }
 

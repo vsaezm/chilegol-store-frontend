@@ -1,10 +1,9 @@
 // Plantilla del panel: menú lateral + la sección elegida (Outlet).
-// Protege el panel: sin sesión -> login; rol Cliente -> a la tienda.
-// Es solo para la maqueta: la seguridad real va en el servidor.
+// El acceso al panel de demostración se decide antes de montar sus páginas.
 
 import { Navigate, Outlet, useLocation } from 'react-router-dom';
 import AdminSidebar from '../organisms/AdminSidebar';
-import { permisosDe } from '../../data/users';
+import { permisosDe } from '../../data/permisos';
 import '../../assets/admin.css';
 
 export default function AdminLayout({ usuario, onLogout, onProductosCambiados, onSesionCambiada }) {
@@ -15,21 +14,22 @@ export default function AdminLayout({ usuario, onLogout, onProductosCambiados, o
       <Navigate
         to="/login"
         replace
-        state={{ desde: location.pathname, aviso: 'Inicia sesión con una cuenta de administrador o vendedor para entrar al panel.' }}
+        state={{ aviso: 'Inicia sesión con una cuenta de administrador o vendedor para entrar al panel.' }}
       />
     );
   }
 
-  if (usuario.rol === 'Cliente') {
-    return <Navigate to="/" replace />;
-  }
-
   const permisos = permisosDe(usuario.rol);
+  if (!permisos.panel) return <Navigate to={permisos.inicio} replace />;
 
   return (
     <div className="panel">
       <AdminSidebar usuario={usuario} permisos={permisos} onLogout={onLogout} />
       <main className="trabajo" id="contenido">
+        <p className="panel__modo">Modo demostración</p>
+        {location.state?.accesoRestringido && (
+          <p className="aviso aviso--alerta mb-4" role="status">Tu rol no tiene acceso a esa sección.</p>
+        )}
         {/* Contexto que leen las páginas del panel */}
         <Outlet context={{ usuario, permisos, onProductosCambiados, onSesionCambiada }} />
       </main>

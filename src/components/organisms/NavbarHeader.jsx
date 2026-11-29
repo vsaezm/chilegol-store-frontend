@@ -1,10 +1,12 @@
 import { useState } from 'react';
 import { Link, useLocation } from 'react-router-dom';
 import logoCgs from '../../assets/logo-cgs.svg';
+import { permisosDe } from '../../data/permisos';
 
 export function NavbarHeader({ totalItems = 0, usuario = null, onLogout }) {
   const [menuAbierto, setMenuAbierto] = useState(false);
   const location = useLocation();
+  const permisos = permisosDe(usuario?.rol);
 
   return (
     <header className="cabecera">
@@ -44,7 +46,7 @@ export function NavbarHeader({ totalItems = 0, usuario = null, onLogout }) {
         <div className="acciones">
           {usuario ? (
             <>
-              {usuario.rol !== 'Cliente' && <Link to="/admin">Panel</Link>}
+              {permisos.panel && <Link to={permisos.inicio}>Panel</Link>}
               <button type="button" className="acciones__salir" onClick={onLogout}>
                 Cerrar sesión ({usuario.nombre.split(' ')[0]})
               </button>
