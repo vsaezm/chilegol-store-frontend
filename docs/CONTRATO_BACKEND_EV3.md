@@ -10,30 +10,32 @@ Los seis controladores declaran rutas bajo `/api/v1` y permiten cualquier origen
 
 La tabla usa rutas completas. Los parámetros de ruta son `Long` y ningún método declara parámetros de consulta. Las respuestas de éxito y las ramas de error de la tabla corresponden a lo que declaran explícitamente los controladores. La validación y el manejo de excepciones de Spring pueden producir otros errores. En particular, las búsquedas individuales de productos y usuarios lanzan `RuntimeException` cuando falta el registro y los controladores no mapean ese caso a un `404`.
 
-| Método | Ruta | Entrada | Respuesta declarada |
-| --- | --- | --- | --- |
-| GET | `/api/v1/productos` | — | `200` lista de `Producto` |
-| GET | `/api/v1/productos/{id}` | ID de producto | `200` `Producto` |
-| GET | `/api/v1/productos/categoria/{idCategoria}` | ID de categoría | `200` lista de `Producto` |
-| GET | `/api/v1/productos/equipo/{idEquipo}` | ID de equipo | `200` lista de `Producto` |
-| POST | `/api/v1/productos` | `Producto`, con `@Valid` | `201` `Producto` |
-| PUT | `/api/v1/productos/{id}` | ID de producto y `Producto`, con `@Valid` | `200` `Producto` |
-| DELETE | `/api/v1/productos/{id}` | ID de producto | `204` sin cuerpo |
-| GET | `/api/v1/usuarios` | — | `200` lista de `Usuario` |
-| GET | `/api/v1/usuarios/{id}` | ID de usuario | `200` `Usuario` |
-| POST | `/api/v1/usuarios/registro` | `Usuario`, con `@Valid` | `201` `Usuario` o `400` con el mensaje de la excepción capturada |
-| POST | `/api/v1/usuarios/login` | `LoginRequest` con `correo` y `password` | `200` `Usuario` o `401` con el mensaje de la excepción capturada |
-| GET | `/api/v1/catalogos/categorias` | — | `200` lista de `Categoria` |
-| GET | `/api/v1/catalogos/equipos` | — | `200` lista de `Equipo` |
-| GET | `/api/v1/ubicaciones/regiones` | — | `200` lista de `Region` |
-| GET | `/api/v1/ubicaciones/regiones/{idRegion}/comunas` | ID de región | `200` lista de `Comuna` |
-| GET | `/api/v1/ubicaciones/roles` | — | `200` lista de `Rol` |
-| GET | `/api/v1/ventas` | — | `200` lista de `Venta` |
-| GET | `/api/v1/ventas/usuario/{idUsuario}` | ID de usuario | `200` lista de `Venta` de ese usuario |
-| POST | `/api/v1/ventas` | `Venta` | `201` `Venta` o `400` con el mensaje de la excepción capturada |
-| GET | `/api/v1/ventas/catalogos/estados` | — | `200` lista de `Estado` |
-| GET | `/api/v1/ventas/catalogos/metodos-envio` | — | `200` lista de `MetodoEnvio` |
-| GET | `/api/v1/ventas/catalogos/metodos-pago` | — | `200` lista de `MetodoPago` |
+El acceso de la última columna describe el uso previsto en ChileGol a partir del Anexo 1. **Público** indica lectura de tienda sin sesión. **Inicio de sesión o registro** indica una operación previa a la sesión que requiere protección del backend. Si se nombran roles, el uso previsto exige sesión y autorización. **Por acordar** marca catálogos auxiliares cuya política de acceso debe confirmarse. La revisión `3b3f209` carece de controles efectivos para aplicar esta columna.
+
+| Método | Ruta | Uso | Entrada | Respuesta declarada | Acceso previsto |
+| --- | --- | --- | --- | --- | --- |
+| GET | `/api/v1/productos` | Listar productos | — | `200` lista de `Producto` | Público. Lectura también en panel de `ADMIN` y `VENDEDOR`. |
+| GET | `/api/v1/productos/{id}` | Obtener detalle | ID de producto | `200` `Producto` | Público. Lectura también en panel de `ADMIN` y `VENDEDOR`. |
+| GET | `/api/v1/productos/categoria/{idCategoria}` | Filtrar por categoría | ID de categoría | `200` lista de `Producto` | Público |
+| GET | `/api/v1/productos/equipo/{idEquipo}` | Filtrar por equipo | ID de equipo | `200` lista de `Producto` | Público |
+| POST | `/api/v1/productos` | Crear producto | `Producto`, con `@Valid` | `201` `Producto` | `ADMIN` |
+| PUT | `/api/v1/productos/{id}` | Actualizar producto | ID de producto y `Producto`, con `@Valid` | `200` `Producto` | `ADMIN` |
+| DELETE | `/api/v1/productos/{id}` | Eliminar producto | ID de producto | `204` sin cuerpo | `ADMIN` |
+| GET | `/api/v1/usuarios` | Listar usuarios | — | `200` lista de `Usuario` | `ADMIN` |
+| GET | `/api/v1/usuarios/{id}` | Consultar usuario | ID de usuario | `200` `Usuario` | `ADMIN`. Cualquier uso para la cuenta propia debe validar titularidad. |
+| POST | `/api/v1/usuarios/registro` | Registrar cuenta | `Usuario`, con `@Valid` | `201` `Usuario` o `400` con el mensaje de la excepción capturada | Registro |
+| POST | `/api/v1/usuarios/login` | Comprobar credenciales | `LoginRequest` con `correo` y `password` | `200` `Usuario` o `401` con el mensaje de la excepción capturada | Inicio de sesión |
+| GET | `/api/v1/catalogos/categorias` | Listar categorías | — | `200` lista de `Categoria` | Público |
+| GET | `/api/v1/catalogos/equipos` | Listar equipos | — | `200` lista de `Equipo` | Público |
+| GET | `/api/v1/ubicaciones/regiones` | Listar regiones | — | `200` lista de `Region` | Por acordar según uso en registro o compra |
+| GET | `/api/v1/ubicaciones/regiones/{idRegion}/comunas` | Listar comunas de una región | ID de región | `200` lista de `Comuna` | Por acordar según uso en registro o compra |
+| GET | `/api/v1/ubicaciones/roles` | Listar roles | — | `200` lista de `Rol` | Por acordar según uso en administración |
+| GET | `/api/v1/ventas` | Listar órdenes y sus detalles | — | `200` lista de `Venta` | `ADMIN` y `VENDEDOR` en lectura |
+| GET | `/api/v1/ventas/usuario/{idUsuario}` | Consultar historial | ID de usuario | `200` lista de `Venta` de ese usuario | `ADMIN` y `CLIENTE` para su historial en la tienda |
+| POST | `/api/v1/ventas` | Registrar compra | `Venta` | `201` `Venta` o `400` con el mensaje de la excepción capturada | `CLIENTE` para su compra en la tienda. Uso administrativo por acordar. |
+| GET | `/api/v1/ventas/catalogos/estados` | Listar estados de órdenes | — | `200` lista de `Estado` | Por acordar según uso en compra y gestión de órdenes |
+| GET | `/api/v1/ventas/catalogos/metodos-envio` | Listar formas de envío | — | `200` lista de `MetodoEnvio` | Por acordar según flujo de compra |
+| GET | `/api/v1/ventas/catalogos/metodos-pago` | Listar formas de pago | — | `200` lista de `MetodoPago` | Por acordar según flujo de compra |
 
 Esta revisión no ofrece operaciones de edición o eliminación de usuarios, consulta de venta individual, actualización de venta ni CRUD independiente de imágenes o direcciones.
 
@@ -63,7 +65,7 @@ Los identificadores del backend son `Long` generados con `IDENTITY`. Precios, st
 
 Los controladores devuelven la entidad guardada. El código puede conservar relaciones construidas solo con el identificador, como la categoría de un producto o la comuna de una dirección recién registrada. El servicio frontend expone `{ id }` al crear o actualizar un producto y al registrar un usuario. Al registrar una venta, expone `{ id, fecha, total }`. Las consultas adaptan los modelos completos para su presentación.
 
-Como decisión del frontend, las rutas de imágenes relativas se resuelven desde el origen de la API. El contrato Java solo define `url` como texto. El servidor que aloja esas rutas y su convención efectiva siguen pendientes de confirmación. Al integrar las vistas, se debe pasar `imagen` directamente al átomo `Image`, que ofrece el respaldo visual existente. El resolvedor local de EP2 está diseñado para nombres de archivos del catálogo de demostración.
+Como decisión del frontend, las rutas de imágenes relativas se resuelven desde el origen de la API. El contrato Java solo define `url` como texto. El servidor que aloja esas rutas y su convención efectiva siguen pendientes de confirmación. Al integrar las vistas, se debe pasar `imagen` directamente al átomo `Image` cuando tenga una URL y usar `resolverImagen()` si es `null`. El átomo gestiona los errores de carga. El resolvedor local de EP2 está diseñado para nombres de archivos del catálogo de demostración.
 
 ## Seguridad observada en el código
 
@@ -76,6 +78,14 @@ Como decisión del frontend, las rutas de imágenes relativas se resuelven desde
 
 - **Código fuente.** Se verificaron las rutas, firmas de controladores, entidades, reglas en los servicios y configuración declarada en `3b3f209`.
 - **Pruebas simuladas.** La suite ejercita las 22 rutas, los métodos y cuerpos de las solicitudes, el transporte restringido, los adaptadores, las respuestas vacías y malformadas, los errores HTTP y la cancelación. Una lista vacía válida es `[]`; un cuerpo ausente al consultar un objeto o lista se rechaza. `DELETE 204` se conserva como `null`.
+- **HTTP local de pruebas.** Jasmine ejecuta el `fetch` del navegador contra dos respuestas JSON servidas por Karma. Un `200` de catálogo prueba el flujo `servicio → cliente HTTP → servidor de pruebas → adaptador`. Un `404` de detalle prueba que `ErrorHttp` entrega el estado y el detalle al consumidor. El `404` pertenece al servidor de pruebas. El estado real para un producto inexistente sigue por comprobar en Spring Boot.
 - **Servidor real.** No se arrancó Spring Boot ni se contactó PostgreSQL. La disponibilidad del servidor, los datos de sus catálogos, el formato de errores en ejecución y el origen real de imágenes siguen por comprobar.
 - **Inicio del bloque 2.** Acordar con Benjamín una instancia de prueba aislada con datos de prueba. En esa instancia, verificar el catálogo público, las relaciones, el formato real de la respuesta, los errores, CORS y las imágenes. Con el contrato confirmado, conectar el catálogo público con estados de carga, vacío y error, y conservar la opción de demostración.
-- **Habilitación de flujos protegidos.** Confirmar el contrato de autenticación JWT, vencimiento, renovación y cierre de sesión. Verificar contraseñas codificadas, asignación de rol en el servidor y comprobación de pertenencia de cuentas, direcciones y ventas. Validar en el servidor el acceso total de `ADMIN`, la lectura de listado y detalle de productos y órdenes de `VENDEDOR`, y el acceso a la tienda y sus propios recursos de `CLIENTE`. El detalle individual de órdenes requiere acordar una ruta o un comportamiento respaldado por el contrato. Verificar además validación y consistencia del stock antes de habilitar ventas reales.
+- **Habilitación de flujos protegidos.** Confirmar el contrato de autenticación JWT, vencimiento, renovación y cierre de sesión. Verificar contraseñas codificadas, asignación de rol en el servidor y comprobación de pertenencia de cuentas, direcciones y ventas. Validar en el servidor el acceso total de `ADMIN`, la lectura de listado y detalle de productos y órdenes de `VENDEDOR`, y el acceso a la tienda y sus propios recursos de `CLIENTE`. `Venta.detalles` ya forma parte de los modelos que devuelve el listado. Confirmar en el entorno de prueba que esa respuesta se carga completa y expone solo los datos autorizados para el vendedor antes de usarla en la vista de detalle. Verificar además validación y consistencia del stock antes de habilitar ventas reales.
+
+## Evidencia de integración para la evaluación
+
+- **Anexo 1.** En el modelo del proyecto, `Venta` y `DetalleVenta` desempeñan los papeles de boleta y detalle de boleta de la figura propuesta. Para la presentación, mostrar el flujo de una consulta desde la tienda hasta la API y la respuesta adaptada. Verificar la URL efectiva de Swagger cuando haya una instancia autorizada.
+- **Anexo 2.** El documento de APIs e Integración debe incluir la URL real, las rutas, el flujo de datos, las pruebas y sus resultados. Cuando la interfaz consuma Spring Boot, registrar una captura de la solicitud y capturas de las respuestas de éxito y de error visibles en la tienda, con una explicación por figura.
+- **Anexo 3.** La tabla de este contrato sirve como base para documentar método, ruta, descripción, entradas, respuestas y política de acceso. Completar la clasificación pública o privada, el requisito de autenticación y los roles con la política que se verifique en el servidor.
+- **Anexo 4.** El manual final requiere el entorno, la instalación, la configuración y los pasos de registro, acceso y uso. Documentar las funciones que pueda ejecutar cada rol con capturas de ChileGol, numeradas, tituladas, con nota y borde negro de 1 px.

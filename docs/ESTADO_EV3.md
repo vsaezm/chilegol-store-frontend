@@ -39,6 +39,7 @@ Rama de desarrollo: ev3-frontend.
 - [x] Recuperar el carrito ante datos inválidos y actualizar la guía de ejecución.
 - [x] Verificar el código local del backend y documentar las 22 operaciones REST.
 - [x] Implementar y probar los servicios REST y adaptadores del bloque 1.
+- [x] Revisar la pauta oficial completa y sus cuatro anexos y comprobar el transporte REST con HTTP local de pruebas.
 
 ## Commits de EV3
 
@@ -101,7 +102,7 @@ Después de la corrección, pasaron las 34 pruebas en Edge Headless. La cobertur
 - `src/services/rest.js` reutiliza `src/services/api.js` y agrupa productos, usuarios, ventas y catálogos. `.env.example` incluye `http://localhost:8081/api/v1` como URL local esperada. Las pantallas siguen usando el catálogo y los flujos de demostración.
 - `src/services/adaptadores.js` convierte los modelos REST y prepara los cuerpos con las relaciones existentes. Conserva los precios, stock e identificadores de la API y los precios históricos de las ventas. El registro de usuario y las escrituras de productos devuelven una confirmación por ID. El registro de venta devuelve además la fecha y el total informados por el servidor.
 - El login actual devuelve un `Usuario`, compara la contraseña directamente y carece de JWT. Los controladores tampoco implementan autorización por rol. El frontend deja cerrados por defecto el login, el registro, las consultas sensibles y las escrituras. Las pruebas los ejercitan con un doble de `fetch`.
-- La revisión del código y las pruebas simuladas se completaron sin arrancar el backend ni consultar PostgreSQL. La validación contra un servidor habilitado sigue pendiente.
+- La revisión del código, las pruebas con `fetch` simulado y las pruebas HTTP con Karma se completaron sin arrancar Spring Boot ni consultar PostgreSQL. La validación contra el backend real sigue pendiente.
 
 ### Verificación del 29/11/2026
 
@@ -112,6 +113,23 @@ Después de la corrección, pasaron las 34 pruebas en Edge Headless. La cobertur
 | Total | 55.38% (406/733) | 48.49% (257/530) | 58.03% (148/255) | 59.80% (372/622) |
 | `src/services/adaptadores.js` | 90.12% (73/81) | 85.07% (57/67) | 100% (30/30) | 98.50% (66/67) |
 | `src/services/rest.js` | 95.55% (43/45) | 63.63% (7/11) | 100% (31/31) | 97.56% (40/41) |
+
+La revisión contra la pauta añadió dos pruebas con el servidor HTTP local de Karma y el `fetch` del navegador. Pasaron las **69/69 pruebas** en Edge Headless. Una consulta confirmó el catálogo adaptado desde una respuesta `200` y otra comprobó la propagación de un `404` JSON del servidor de pruebas. Los porcentajes de cobertura de la tabla se mantuvieron. ESLint pasó y Vite 8.3.4 compiló 60 módulos en 575 ms.
+
+## Pauta oficial y evidencia pendiente
+
+Se revisaron las diez páginas de la pauta, las tres páginas del Anexo 1 y los anexos de APIs e Integración, Documentación de APIs y Manual de usuario. La pauta asigna 40% a la entrega grupal y 60% a la presentación individual.
+
+| Indicadores de entrega y presentación | Evidencia disponible | Pendiente para evaluación |
+| --- | --- | --- |
+| IE3.1.1 / IE3.1.2 · Backend, datos y lógica (8% / 12%) | Entidades y lógica de ventas revisadas en el código. | Verificar en un entorno aislado la conexión, las relaciones y la lógica de negocio. El Anexo 1 menciona MySQL, Oracle Cloud y Firebase. Confirmar con el docente si el PostgreSQL de ChileGol se acepta para la entrega. |
+| IE3.2.1 / IE3.2.3 · API REST, CRUD y Swagger (8% / 12%) | 22 operaciones versionadas verificadas en el código. Productos declara las cuatro operaciones CRUD. | Abrir Swagger en el entorno de prueba y verificar las operaciones requeridas, incluidas las escrituras autorizadas. |
+| IE3.2.2 / IE3.2.4 · Integración REST y flujo de datos (6% / 10%) | Servicios y adaptadores probados con `fetch` simulado y con HTTP de pruebas desde el navegador. | Conectar las vistas con Spring Boot, ejecutar pruebas de integración y capturar solicitud y resultados de éxito y error según el Anexo 2. |
+| IE3.3.1 / IE3.3.4 · JWT y roles en backend (6% / 10%) | El código revisado devuelve un usuario en el login. | Verificar JWT real, su generación, validación y renovación segura, y la autorización de los recursos por rol. |
+| IE3.3.2 / IE3.3.5 · Sesión segura del frontend (6% / 8%) | La sesión actual corresponde al modo demostración. | Integrar el contrato seguro y comprobar persistencia tras recarga, expiración, renovación y cierre de sesión. |
+| IE3.3.3 / IE3.3.6 · Restricciones del frontend (6% / 8%) | El contrato registra los accesos previstos por ruta. | Probar interfaces, enlaces directos y acciones por rol. El administrador tiene acceso total, el vendedor solo ve listado y detalle de productos y órdenes, y el cliente accede a la tienda. |
+
+Para la entrega final faltan preparar los enlaces públicos y los archivos comprimidos de ambos proyectos, completar el ERS, el documento de integración, la tabla de APIs y el manual con capturas de los flujos reales. El Anexo 1 contempla 15 minutos de presentación y 5 minutos de preguntas. Las plantillas oficiales aportan la estructura de la evidencia. El [contrato REST](CONTRATO_BACKEND_EV3.md) recopila los datos específicos de ChileGol disponibles para completarla.
 
 ## Modelo conceptual de datos
 
@@ -166,4 +184,4 @@ Los atributos, tipos y endpoints revisados en el código local se detallan en el
 
 1. Acordar con Benjamín una instancia de prueba aislada, su URL y los datos de prueba. Verificar allí productos, categorías, equipos, CORS, errores y origen real de las imágenes. Sobre la URL activa y los datos desplegados, «No tengo información segura sobre esto».
 2. Conectar el catálogo público y su detalle tras confirmar la API de prueba. Incorporar estados de carga, vacío y error y conservar la opción de demostración.
-3. Antes de integrar flujos protegidos, acordar JWT, vencimiento, renovación y cierre de sesión. Verificar hash de contraseñas, asignación y autorización de roles en el servidor, pertenencia de los recursos y el mecanismo de detalle de órdenes para vendedor. Los requisitos de ventas incluyen validación de las relaciones y consistencia de stock.
+3. Antes de integrar flujos protegidos, acordar JWT, vencimiento, renovación y cierre de sesión. Verificar hash de contraseñas, asignación y autorización de roles en el servidor y pertenencia de los recursos. Confirmar que la lista de ventas entrega los detalles de orden autorizados para el vendedor. Los requisitos de ventas incluyen validación de las relaciones y consistencia de stock.

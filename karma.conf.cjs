@@ -11,6 +11,31 @@ const { existsSync } = require('node:fs');
 const { join } = require('node:path');
 const { DefinePlugin } = require('webpack');
 const basePruebas = '/tienda-de-prueba/';
+const baseApiPruebas = '/api-ev3-de-prueba/api/v1';
+
+function servirCatalogoDePrueba() {
+  const producto = {
+    idProducto: 401,
+    nombre: 'Camiseta de prueba',
+    precio: 35990,
+    stock: 4,
+    categoria: { idCategoria: 21, nombre: 'Camisetas' },
+    equipo: { idEquipo: 31, nombre: 'Equipo de prueba' },
+    imagenes: [{ idImagen: 51, url: `${basePruebas}images/goku-colocolo.webp` }],
+  };
+  const rutas = new Map([
+    [`${baseApiPruebas}/productos`, { status: 200, datos: [producto] }],
+    [`${baseApiPruebas}/productos/999`, { status: 404, datos: { mensaje: 'Producto de prueba inexistente' } }],
+  ]);
+
+  return (req, res, next) => {
+    const respuesta = req.method === 'GET' && rutas.get(req.url);
+    if (!respuesta) return next();
+
+    res.writeHead(respuesta.status, { 'Content-Type': 'application/json; charset=utf-8' });
+    res.end(JSON.stringify(respuesta.datos));
+  };
+}
 
 module.exports = function (config) {
   if (process.platform === 'win32' && !process.env.CHROME_BIN) {
@@ -22,6 +47,8 @@ module.exports = function (config) {
 
   config.set({
     frameworks: ['jasmine', 'webpack'],
+    plugins: ['karma-*', { 'middleware:catalogoDePrueba': ['factory', servirCatalogoDePrueba] }],
+    beforeMiddleware: ['catalogoDePrueba'],
 
     // Cada prueba se ejecuta con el entorno preparado por setupTests.js.
     files: [
