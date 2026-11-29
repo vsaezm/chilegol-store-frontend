@@ -270,9 +270,14 @@ Los atributos, tipos y endpoints revisados en el código local se detallan en el
 - Node.js 24.22.0 emite `DEP0060` durante las pruebas. Karma 6.4.4 utiliza `http-proxy` 1.18.1 para servir su proxy y esa dependencia llama a `util._extend`. Las versiones figuran en el árbol local de npm.
 - La tienda de demostración usa el catálogo local de EP2. El modo API consulta los datos públicos de la base configurada. Las pruebas de red usan respuestas simuladas o servidores HTTP locales de pruebas y quedan pendientes las pruebas contra Spring Boot.
 
-## Integración pendiente y preparación del bloque 5
+- ## Alcance de la validación
 
-1. Acordar con Benjamín la instancia aislada y los datos ficticios de prueba. El [contrato REST](CONTRATO_BACKEND_EV3.md) documenta el procedimiento de arranque y la configuración privada que debe permanecer fuera del frontend.
-2. Benjamín debe publicar y verificar el contrato de login, identidad, JWT, vencimiento, renovación y cierre de sesión. Debe confirmar `401`, `403`, CORS y, según el transporte elegido, CSRF. También debe garantizar hash de contraseñas, asignación del rol del registro, permisos, titularidad y consistencia de stock.
-3. Conectar el proveedor a `useSesionApi` en `App.jsx`, inyectar el transporte autorizado en `crearServiciosRest` y usar la identidad verificada en las vistas protegidas. Probar la recarga, los tres roles, el estado inicial de venta y la recuperación ante resultados inciertos. Los puntos de conexión por archivo quedaron en el contrato.
-4. El bloque 5 puede consolidar ERS, manual, tabla de APIs y material de presentación con las evidencias existentes. El resultado de seguridad e integración efectiva sigue pendiente de las pruebas con Spring Boot y de las capturas reales.
+El frontend cuenta con servicios REST, gestión centralizada
+de sesiones, protección de rutas y restricciones según roles.
+
+Las funcionalidades fueron verificadas mediante 127 pruebas
+automatizadas, pruebas HTTP locales y evidencias visuales.
+
+La validación integral contra Spring Boot, incluyendo
+autenticación JWT y autorización efectiva del servidor,
+permanece pendiente.
