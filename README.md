@@ -75,7 +75,7 @@ Los productos y usuarios parten de `src/data/products.js` y `src/data/users.js`.
 
 `src/services/api.js` exporta `solicitarApi`, `crearClienteApi` y `ErrorHttp`. Las ocho pruebas HTTP interceptan `fetch` y se pueden ejecutar sin servidor.
 
-Cuando Benjamín confirme la URL base y el contrato de la API, copia `.env.example` a `.env.local`, asigna esa URL a `VITE_API_URL` y reinicia Vite. Las variables `VITE_` son públicas y se incorporan a la compilación. La aplicación actual se puede ejecutar con `VITE_API_URL` vacía.
+Para configurar la base REST local esperada, copia `.env.example` a `.env.local` y reinicia Vite. El ejemplo usa `http://localhost:8081/api/v1`. Las variables `VITE_` son públicas y se incorporan a la compilación. Las pantallas de este bloque usan los datos de demostración, por lo que la tienda puede ejecutarse sin esa configuración. Los contratos y requisitos para habilitar los flujos reales se detallan en [Contrato REST de EV3](docs/CONTRATO_BACKEND_EV3.md).
 
 ## Validaciones de los formularios
 

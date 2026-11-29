@@ -1,7 +1,7 @@
 
 # Estado del proyecto ChileGol Store EV3
 
-Actualizado el 28/11/2026 en la rama `ev3-frontend`.
+Actualizado el 29/11/2026 en la rama `ev3-frontend`.
 
 ## Información general
 
@@ -37,6 +37,8 @@ Rama de desarrollo: ev3-frontend.
 - [x] Publicar los cuatro primeros commits de EV3 en GitHub. La referencia de partida confirmada fue `5c7a10e`.
 - [x] Completar el paso 16 y verificar las imágenes en la compilación de producción local.
 - [x] Recuperar el carrito ante datos inválidos y actualizar la guía de ejecución.
+- [x] Verificar el código local del backend y documentar las 22 operaciones REST.
+- [x] Implementar y probar los servicios REST y adaptadores del bloque 1.
 
 ## Commits de EV3
 
@@ -55,6 +57,8 @@ docs(ev3): documentar instrucciones y estado del frontend
 `8e31ef6` — Normalizar las rutas de imágenes y agregar pruebas unitarias (paso 16).
 
 `3de3a0d` — Recuperar los datos del carrito ante errores de almacenamiento.
+
+`9d26598` — Agregar los servicios REST, los adaptadores y las pruebas del bloque 1.
 
 ## Paso 16 · Imágenes de la tienda
 
@@ -91,6 +95,24 @@ Después de la corrección, pasaron las 34 pruebas en Edge Headless. La cobertur
 - La única llamada a `fetch` de la aplicación está en `src/services/api.js`. Sus pruebas cubren errores HTTP, errores de red, JSON inválido, respuestas vacías y cancelación. Las pantallas actuales leen los datos locales de forma síncrona. Sus estados de carga y sus mensajes de error de servidor se implementarán con cada integración real.
 - `npm run lint` pasó tras retirar dos importaciones de React sin uso en `Home.jsx` y `AdminUser.jsx`. La verificación final del 28/11 dio 34/34 pruebas aprobadas, 60 módulos compilados en 658 ms y 11/11 imágenes servidas con HTTP 200 y el tipo de imagen correcto.
 
+## Bloque 1 · Servicios REST y adaptadores
+
+- Se verificó el backend local en `main`, commit `3b3f209`. El [contrato REST](CONTRATO_BACKEND_EV3.md) registra las 22 operaciones, sus modelos, los cuerpos esperados y los límites observados en el código.
+- `src/services/rest.js` reutiliza `src/services/api.js` y agrupa productos, usuarios, ventas y catálogos. `.env.example` incluye `http://localhost:8081/api/v1` como URL local esperada. Las pantallas siguen usando el catálogo y los flujos de demostración.
+- `src/services/adaptadores.js` convierte los modelos REST y prepara los cuerpos con las relaciones existentes. Conserva los precios, stock e identificadores de la API y los precios históricos de las ventas. El registro de usuario y las escrituras de productos devuelven una confirmación por ID. El registro de venta devuelve además la fecha y el total informados por el servidor.
+- El login actual devuelve un `Usuario`, compara la contraseña directamente y carece de JWT. Los controladores tampoco implementan autorización por rol. El frontend deja cerrados por defecto el login, el registro, las consultas sensibles y las escrituras. Las pruebas los ejercitan con un doble de `fetch`.
+- La revisión del código y las pruebas simuladas se completaron sin arrancar el backend ni consultar PostgreSQL. La validación contra un servidor habilitado sigue pendiente.
+
+### Verificación del 29/11/2026
+
+`npm run test:ci` pasó en Edge Headless con 67/67 pruebas, incluidas las 34 previas y 33 nuevas. `npm run lint` pasó y `npm run build` compiló 60 módulos en 408 ms con Vite 8.3.4. El primer intento de Karma no pudo iniciar Edge por restricciones del entorno aislado. La ejecución fuera del aislamiento completó la suite y mostró el aviso conocido `DEP0060`.
+
+| Ámbito | Sentencias | Ramas | Funciones | Líneas |
+| --- | --- | --- | --- | --- |
+| Total | 55.38% (406/733) | 48.49% (257/530) | 58.03% (148/255) | 59.80% (372/622) |
+| `src/services/adaptadores.js` | 90.12% (73/81) | 85.07% (57/67) | 100% (30/30) | 98.50% (66/67) |
+| `src/services/rest.js` | 95.55% (43/45) | 63.63% (7/11) | 100% (31/31) | 97.56% (40/41) |
+
 ## Modelo conceptual de datos
 
 Entidades identificadas en el diseño del equipo:
@@ -110,14 +132,14 @@ Entidades identificadas en el diseño del equipo:
 13. Equipo.
 14. Imagen.
 
-Los atributos, tipos de datos y endpoints deberán
-confirmarse mediante el backend real.
+Los atributos, tipos y endpoints revisados en el código local se detallan en el contrato REST. Su comportamiento en ejecución se verificará con una instancia de prueba.
 
 ## Tareas pendientes
 
-- [ ] Obtener repositorio backend.
-- [ ] Analizar contrato real de la API.
-- [ ] Configurar VITE_API_URL.
+- [x] Obtener acceso local al repositorio backend.
+- [x] Analizar el contrato declarado en el código de la API.
+- [x] Documentar `VITE_API_URL` para el entorno local en `.env.example`.
+- [ ] Confirmar la URL activa y verificar el contrato con una instancia de prueba autorizada.
 - [ ] Integrar productos.
 - [ ] Integrar categorías.
 - [ ] Integrar equipos.
@@ -138,9 +160,10 @@ confirmarse mediante el backend real.
 ## Problemas conocidos
 
 - Node.js 24.22.0 emite `DEP0060` durante las pruebas. Karma 6.4.4 utiliza `http-proxy` 1.18.1 para servir su proxy y esa dependencia llama a `util._extend`. Las versiones figuran en el árbol local de npm.
-- La tienda, las cuentas, el carrito y el flujo de compra siguen usando los datos locales de EP2. Las ocho pruebas del cliente HTTP usan un doble de `fetch`. La comprobación contra un servidor real está pendiente del repositorio de Benjamín.
+- La tienda, las cuentas, el carrito y el flujo de compra siguen usando los datos locales de EP2. El contrato del servidor se ha revisado en el repositorio de Benjamín. Las pruebas de red usan un doble de `fetch`.
 
-## Siguiente tarea
+## Inicio del bloque 2
 
-Solicitar el repositorio backend de Benjamín y revisar en él las rutas, los formatos de respuesta y los requisitos de autenticación. Sobre la URL real y el contrato del servidor, «No tengo información segura sobre esto».
-La publicación de los nuevos commits en `origin/ev3-frontend` requiere autorización de Vicente.
+1. Acordar con Benjamín una instancia de prueba aislada, su URL y los datos de prueba. Verificar allí productos, categorías, equipos, CORS, errores y origen real de las imágenes. Sobre la URL activa y los datos desplegados, «No tengo información segura sobre esto».
+2. Conectar el catálogo público y su detalle tras confirmar la API de prueba. Incorporar estados de carga, vacío y error y conservar la opción de demostración.
+3. Antes de integrar flujos protegidos, acordar JWT, vencimiento, renovación y cierre de sesión. Verificar hash de contraseñas, asignación y autorización de roles en el servidor, pertenencia de los recursos y el mecanismo de detalle de órdenes para vendedor. Los requisitos de ventas incluyen validación de las relaciones y consistencia de stock.
