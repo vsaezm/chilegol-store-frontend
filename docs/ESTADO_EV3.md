@@ -40,6 +40,7 @@ Rama de desarrollo: ev3-frontend.
 - [x] Verificar el código local del backend y documentar las 22 operaciones REST.
 - [x] Implementar y probar los servicios REST y adaptadores del bloque 1.
 - [x] Revisar la pauta oficial completa y sus cuatro anexos y comprobar el transporte REST con HTTP local de pruebas.
+- [x] Centralizar permisos y verificar restricciones, listado y detalle de órdenes en modo demostración.
 
 ## Commits de EV3
 
@@ -60,6 +61,8 @@ docs(ev3): documentar instrucciones y estado del frontend
 `3de3a0d` — Recuperar los datos del carrito ante errores de almacenamiento.
 
 `9d26598` — Agregar los servicios REST, los adaptadores y las pruebas del bloque 1.
+
+`09bb6ee` — Restringir el acceso por rol y consultar órdenes en modo demostración.
 
 ## Paso 16 · Imágenes de la tienda
 
@@ -127,9 +130,48 @@ Se revisaron las diez páginas de la pauta, las tres páginas del Anexo 1 y los 
 | IE3.2.2 / IE3.2.4 · Integración REST y flujo de datos (6% / 10%) | Servicios y adaptadores probados con `fetch` simulado y con HTTP de pruebas desde el navegador. | Conectar las vistas con Spring Boot, ejecutar pruebas de integración y capturar solicitud y resultados de éxito y error según el Anexo 2. |
 | IE3.3.1 / IE3.3.4 · JWT y roles en backend (6% / 10%) | El código revisado devuelve un usuario en el login. | Verificar JWT real, su generación, validación y renovación segura, y la autorización de los recursos por rol. |
 | IE3.3.2 / IE3.3.5 · Sesión segura del frontend (6% / 8%) | La sesión actual corresponde al modo demostración. | Integrar el contrato seguro y comprobar persistencia tras recarga, expiración, renovación y cierre de sesión. |
-| IE3.3.3 / IE3.3.6 · Restricciones del frontend (6% / 8%) | El contrato registra los accesos previstos por ruta. | Probar interfaces, enlaces directos y acciones por rol. El administrador tiene acceso total, el vendedor solo ve listado y detalle de productos y órdenes, y el cliente accede a la tienda. |
+| IE3.3.3 / IE3.3.6 · Restricciones del frontend (6% / 8%) | Matriz centralizada, guardas de rutas, menús y acciones. Pruebas desde `App` verifican los tres roles, visitante y rol desconocido. Las figuras del bloque 2 documentan el comportamiento en demostración. | Repetir los casos con sesiones verificadas por el backend y comprobar que el servidor también deniega las solicitudes no autorizadas. |
 
 Para la entrega final faltan preparar los enlaces públicos y los archivos comprimidos de ambos proyectos, completar el ERS, el documento de integración, la tabla de APIs y el manual con capturas de los flujos reales. El Anexo 1 contempla 15 minutos de presentación y 5 minutos de preguntas. Las plantillas oficiales aportan la estructura de la evidencia. El [contrato REST](CONTRATO_BACKEND_EV3.md) recopila los datos específicos de ChileGol disponibles para completarla.
+
+## Bloque 2 · Permisos, productos y órdenes
+
+### Auditoría y cambios
+
+- El panel original redirigía a visitantes y clientes, pero aceptaba roles desconocidos. El vendedor podía abrir el resumen y la tienda, y el listado administrativo de productos enlazaba al detalle público con compra. La administración de usuarios tenía una comprobación propia. `AdminUser.jsx` es un componente previo sin ruta y la gestión activa está en `AdminUsers.jsx`.
+- `src/data/permisos.js` traduce `ADMIN`, `VENDEDOR` y `CLIENTE` a los nombres que usa la interfaz. `AdminLayout` controla la entrada al panel, `AccesoPanel` comprueba el permiso de cada ruta antes de montar su página y `MainLayout` restringe la tienda mientras esté activa la sesión de vendedor. El mismo mapa decide el destino del login, los enlaces de navegación y los permisos de los formularios.
+- El formulario de productos se abre mediante `?nuevo` o `?editar=ID` solo para el administrador. Los controladores de guardado y confirmación de borrado revisan el permiso. La gestión de usuarios conserva sus operaciones de demostración en `localStorage` y el borrado del propio usuario está bloqueado. Las órdenes ofrecen consulta y reintento.
+- `ProductDetail` tiene un modo administrativo sin acciones de compra. `AdminOrders` implementa listado, carga, error, reintento, vacío y orden inexistente. El componente `OrderDetail` muestra cliente, dirección, estado, fecha, envío, pago y líneas con cantidades, precios históricos, subtotales y total de la venta.
+
+### Matriz de permisos en la aplicación
+
+| Vista o acción | Administrador | Vendedor | Cliente | Visitante o rol desconocido |
+| --- | --- | --- | --- | --- |
+| Dashboard `/admin` | Sí | Redirige a productos | Redirige a tienda | Visitante → login. Rol desconocido → tienda. |
+| Productos `/admin/productos` y detalle `/admin/productos/:id` | Lectura | Lectura | Sin acceso | Sin acceso |
+| Crear, editar o eliminar productos | Sí, en demostración | Sin acceso | Sin acceso | Sin acceso |
+| Usuarios `/admin/usuarios` | Gestión local de demostración | Sin acceso | Sin acceso | Sin acceso |
+| Órdenes `/admin/ordenes` y detalle `/admin/ordenes/:id` | Lectura | Lectura | Sin acceso | Sin acceso |
+| Tienda y carrito | Sí | Sin acceso durante su sesión | Sí | Navegación pública |
+| Cierre de sesión | Sí | Sí | Sí | Disponible para sesión de rol desconocido |
+
+### Datos y seguridad
+
+El controlador `VentaController` devuelve `List<Venta>` en `GET /api/v1/ventas` y `Venta.detalles` contiene las líneas de cada orden. La pantalla usa `ventas.listar` y selecciona el identificador de la ruta dentro del resultado. Al abrir el detalle desde un enlace directo o después de recargar, se vuelve a consultar el listado. Las líneas conservan el precio unitario histórico. El total proviene de la orden y los subtotales de la multiplicación de cantidad por precio unitario.
+
+`src/services/ventasDemo.js` inyecta un transporte de lectura en memoria con datos ficticios. Las respuestas pasan por `crearServiciosRest` y los adaptadores del bloque 1. El panel indica «Modo demostración». Las pruebas de error inyectan por separado el cliente HTTP con `fetch` simulado y confirman que un fallo se muestra sin recurrir a las órdenes de demostración. La aplicación sigue sin utilizar el backend para datos privados.
+
+Las guardas y la sesión local demuestran IE3.3.3 y preparan la explicación de IE3.3.6. La sesión se guarda localmente para probar la recarga. Spring Security, JWT y los controles del servidor siguen pendientes para autorizar datos reales. El modelo incluye datos de usuario y dirección. Antes de habilitar el listado, se debe verificar qué campos está autorizado a recibir el vendedor.
+
+### Verificación del bloque 2
+
+Pasaron 89/89 pruebas en Edge Headless, incluidas las 69 previas y 20 nuevas. La primera ejecución encontró tres fallos en los nuevos recorridos. Se ajustaron los enlaces de los listados para identificar cada detalle y la ejecución final terminó sin fallos. La revisión visual también detectó un aviso de acceso indebido después de un login válido de vendedor. Se corrigió y se agregó una comprobación al recorrido de login. ESLint pasó. Vite 8.3.4 compiló 68 módulos en 308 ms.
+
+| Sentencias | Ramas | Funciones | Líneas |
+| --- | --- | --- | --- |
+| 65.86% (521/791) | 58.48% (348/595) | 68.88% (186/270) | 70.59% (473/670) |
+
+Edge `157.0.4341.60` verificó la compilación local a 1280 × 800 y 390 × 844. Se probaron los tres inicios de sesión, los enlaces de detalle, la recarga de una orden, los accesos directos restringidos y el cierre de sesión. El [documento de evidencias](evidencias/bloque-2/index.html) incluye 12 figuras con título, imagen, nota y borde negro de 1 px, según el Anexo 4. Las cuentas de las capturas y las órdenes son ficticias.
 
 ## Modelo conceptual de datos
 
@@ -180,8 +222,8 @@ Los atributos, tipos y endpoints revisados en el código local se detallan en el
 - Node.js 24.22.0 emite `DEP0060` durante las pruebas. Karma 6.4.4 utiliza `http-proxy` 1.18.1 para servir su proxy y esa dependencia llama a `util._extend`. Las versiones figuran en el árbol local de npm.
 - La tienda, las cuentas, el carrito y el flujo de compra siguen usando los datos locales de EP2. El contrato del servidor se ha revisado en el repositorio de Benjamín. Las pruebas de red usan un doble de `fetch`.
 
-## Inicio del bloque 2
+## Inicio del bloque 3
 
 1. Acordar con Benjamín una instancia de prueba aislada, su URL y los datos de prueba. Verificar allí productos, categorías, equipos, CORS, errores y origen real de las imágenes. Sobre la URL activa y los datos desplegados, «No tengo información segura sobre esto».
 2. Conectar el catálogo público y su detalle tras confirmar la API de prueba. Incorporar estados de carga, vacío y error y conservar la opción de demostración.
-3. Antes de integrar flujos protegidos, acordar JWT, vencimiento, renovación y cierre de sesión. Verificar hash de contraseñas, asignación y autorización de roles en el servidor y pertenencia de los recursos. Confirmar que la lista de ventas entrega los detalles de orden autorizados para el vendedor. Los requisitos de ventas incluyen validación de las relaciones y consistencia de stock.
+3. Antes de integrar flujos protegidos, acordar JWT, vencimiento, renovación y cierre de sesión. Verificar hash de contraseñas, asignación y autorización de roles en el servidor y pertenencia de los recursos. Confirmar que la lista de ventas entrega los detalles autorizados para el vendedor y el contrato ante una sesión inválida o sin permiso. Verificar la recarga segura y repetir la matriz de roles con sesiones reales. Para ventas, confirmar validación de relaciones y consistencia de stock.

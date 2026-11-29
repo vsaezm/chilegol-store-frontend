@@ -1,0 +1,82 @@
+<!doctype html>
+<html lang="es-CL">
+<head>
+  <meta charset="utf-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1">
+  <title>Permisos y órdenes de ChileGol Store en demostración</title>
+  <style>
+    body { margin: 0 auto; padding: 2rem 1rem; max-width: 72rem; color: #16231d; font: 1rem/1.5 system-ui, sans-serif; }
+    figure { margin: 2.5rem 0; break-inside: avoid; }
+    figcaption { margin-bottom: 0.5rem; }
+    img { display: block; max-width: 100%; height: auto; box-sizing: border-box; border: 1px solid #000; }
+    figure p { max-width: 68ch; }
+  </style>
+</head>
+<body>
+  <main>
+    <h1>Permisos y órdenes en modo demostración</h1>
+    <p>ChileGol Store EV3, bloque 2. Capturas de la compilación de producción local en Microsoft Edge 157, con cuentas y órdenes ficticias. Escritorio a 1280 × 800 y emulación móvil a 390 × 844. Evidencia para IE3.3.3 e IE3.3.6.</p>
+
+    <figure>
+      <figcaption><strong>Figura 1.</strong> Resumen del administrador</figcaption>
+      <img src="01-administrador-resumen.png" alt="Dashboard con los módulos Resumen, Productos, Órdenes y Usuarios, y enlace a la tienda">
+      <p><strong>Nota.</strong> El login de la cuenta administradora abre <code>#/admin</code>. El menú muestra todos los módulos implementados y el acceso a la tienda.</p>
+    </figure>
+    <figure>
+      <figcaption><strong>Figura 2.</strong> Gestión local de productos</figcaption>
+      <img src="02-administrador-productos.png" alt="Listado de productos con los botones Nuevo producto, Editar y Eliminar">
+      <p><strong>Nota.</strong> El administrador puede crear, editar y eliminar productos de demostración. El nombre abre el detalle administrativo.</p>
+    </figure>
+    <figure>
+      <figcaption><strong>Figura 3.</strong> Entrada del vendedor al listado de productos</figcaption>
+      <img src="03-vendedor-productos.png" alt="Listado de productos en lectura con menú reducido a Productos y Órdenes">
+      <p><strong>Nota.</strong> El login del vendedor abre <code>#/admin/productos</code>. Puede consultar el catálogo y dirigirse a las órdenes o cerrar sesión.</p>
+    </figure>
+    <figure>
+      <figcaption><strong>Figura 4.</strong> Detalle de producto en lectura</figcaption>
+      <img src="04-vendedor-detalle-producto.png" alt="Ficha administrativa con imagen, nombre, precio y stock de un producto">
+      <p><strong>Nota.</strong> El nombre del producto abre <code>#/admin/productos/1</code>. La ficha y sus enlaces permanecen en el panel y carecen de acciones de compra.</p>
+    </figure>
+    <figure>
+      <figcaption><strong>Figura 5.</strong> Listado de órdenes de demostración</figcaption>
+      <img src="05-vendedor-ordenes.png" alt="Dos órdenes con fecha, cliente, estado, total, envío y pago">
+      <p><strong>Nota.</strong> El listado en <code>#/admin/ordenes</code> permite abrir cada detalle desde el identificador de la orden.</p>
+    </figure>
+    <figure>
+      <figcaption><strong>Figura 6.</strong> Detalle de orden tras recargar</figcaption>
+      <img src="06-vendedor-detalle-orden.png" alt="Orden 501 con cliente, dirección, pago y envío, productos, precio unitario, subtotal y total">
+      <p><strong>Nota.</strong> La vista vuelve a consultar el listado de demostración y encuentra la orden por su identificador al recargar <code>#/admin/ordenes/501</code>. Conserva el precio histórico de la línea.</p>
+    </figure>
+    <figure>
+      <figcaption><strong>Figura 7.</strong> Restricción de acceso por enlace directo</figcaption>
+      <img src="07-vendedor-acceso-denegado.png" alt="Aviso de acceso restringido en el listado de productos del vendedor">
+      <p><strong>Nota.</strong> Al escribir <code>#/admin/usuarios?nuevo</code>, el vendedor vuelve a productos y ve un aviso. También se comprobaron el acceso directo al dashboard y al detalle público.</p>
+    </figure>
+    <figure>
+      <figcaption><strong>Figura 8.</strong> Ruta protegida después del cierre de sesión</figcaption>
+      <img src="08-visitante-despues-de-cerrar-sesion.png" alt="Formulario vacío de demostración que pide iniciar sesión para entrar al panel">
+      <p><strong>Nota.</strong> Tras cerrar sesión, abrir el detalle de una orden dirige al inicio de sesión. Se verificó que la sesión local se eliminó.</p>
+    </figure>
+    <figure>
+      <figcaption><strong>Figura 9.</strong> Cliente en la tienda</figcaption>
+      <img src="09-cliente-tienda.png" alt="Tienda con navegación pública, carrito y botón de cierre de sesión del cliente">
+      <p><strong>Nota.</strong> El cliente inicia sesión en la tienda. Intentar acceder al detalle de una orden del panel lo devuelve al inicio de la tienda.</p>
+    </figure>
+    <figure>
+      <figcaption><strong>Figura 10.</strong> Órdenes en pantalla estrecha</figcaption>
+      <img src="10-vendedor-ordenes-movil.png" alt="Menú del vendedor y primeras columnas de la tabla de órdenes en un ancho de 390 píxeles">
+      <p><strong>Nota.</strong> El menú pasa sobre el contenido y la tabla permite desplazamiento horizontal dentro de su contenedor. El enlace al detalle queda visible en la primera columna.</p>
+    </figure>
+    <figure>
+      <figcaption><strong>Figura 11.</strong> Detalle de orden en pantalla estrecha</figcaption>
+      <img src="11-vendedor-detalle-orden-movil.png" alt="Detalle móvil de la orden con información apilada, tabla de productos y total">
+      <p><strong>Nota.</strong> Se abrió la orden desde el listado móvil. El resumen y los totales se alcanzan con desplazamiento vertical.</p>
+    </figure>
+    <figure>
+      <figcaption><strong>Figura 12.</strong> Detalle de producto en pantalla estrecha</figcaption>
+      <img src="12-vendedor-detalle-producto-movil.png" alt="Ficha móvil de producto con imagen y datos bajo el menú del vendedor">
+      <p><strong>Nota.</strong> La ficha de solo lectura apila la imagen y los datos en una sola columna.</p>
+    </figure>
+  </main>
+</body>
+</html>
