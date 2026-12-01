@@ -116,11 +116,11 @@ describe('Catálogo y carrito conectados', () => {
     expect(JSON.parse(localStorage.getItem('cgs_carrito_api'))).toEqual(lineas);
   });
 
-  it('un administrador local no autoriza solicitudes privadas en modo API', () => {
+  it('un administrador local no autoriza solicitudes privadas en modo API', async () => {
     localStorage.setItem('cgs_sesion', JSON.stringify({ id: 1, nombre: 'Admin demo', rol: 'Administrador' }));
     const peticion = spyOn(window, 'fetch');
     abrir('/admin/usuarios');
-    expect(screen.getByText('Las consultas requieren autorización en el servidor.')).toBeTruthy();
+    expect(await screen.findByRole('link', { name: 'Ir al inicio de sesión' })).toBeTruthy();
     expect(peticion).not.toHaveBeenCalled();
   });
 

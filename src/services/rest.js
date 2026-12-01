@@ -1,6 +1,6 @@
-import { crearClienteApi, solicitarApi } from './api';
+import { crearClienteApi, ErrorHttp, solicitarApi } from './api';
 import {
-  adaptarCatalogo, adaptarComuna, adaptarConfirmacion, adaptarLista, adaptarMetodoEnvio,
+  adaptarAuth, adaptarCatalogo, adaptarComuna, adaptarConfirmacion, adaptarLista, adaptarMetodoEnvio,
   adaptarProducto, adaptarUsuario, adaptarVenta, adaptarVentaRegistrada, idEntrada,
   prepararLogin, prepararProducto, prepararRegistro, prepararVenta,
 } from './adaptadores';
@@ -32,17 +32,16 @@ export function crearServiciosRest({
     return adaptarLista(await enviar(transportar, ruta, 'GET', opciones), adaptar);
   }
 
-  function catalogo(ruta, campoId, opciones) {
-    return listar(ruta, (datos) => adaptarCatalogo(datos, campoId), opciones);
+  function catalogo(ruta, campoId, opciones, transportar) {
+    return listar(ruta, (datos) => adaptarCatalogo(datos, campoId), opciones, transportar);
   }
 
-  // Las pantallas aún usan datos de demostración. Las operaciones sensibles
-  // requieren inyectar un transporte explícito, simulado en las pruebas de este bloque.
   const restringido = solicitarRestringido ?? (async () => {
     throw new Error('Operación pendiente de un backend con autenticación y autorización.');
   });
 
   return {
+    origenImagenes,
     productos: {
       listar: (opciones) => listar('productos', producto, opciones),
       obtener: async (id, opciones) => {
@@ -67,11 +66,14 @@ export function crearServiciosRest({
         return adaptarUsuario(await enviar(restringido, `usuarios/${idEntrada(id)}`, 'GET', opciones));
       },
       registrar: async (datos, opciones) => {
-        const respuesta = await enviar(restringido, 'usuarios/registro', 'POST', opciones, prepararRegistro(datos));
+        const respuesta = await enviar(solicitar, 'usuarios/registro', 'POST', opciones, prepararRegistro(datos));
         return adaptarConfirmacion(respuesta, 'idUsuario');
       },
       login: async (datos, opciones) => {
-        return adaptarUsuario(await enviar(restringido, 'usuarios/login', 'POST', opciones, prepararLogin(datos)));
+        const respuesta = await enviar(solicitar, 'usuarios/login', 'POST', opciones, prepararLogin(datos));
+        // El Optional vacío del controlador se serializa sin AuthResponse.
+        if (respuesta === null) throw new ErrorHttp(401, null);
+        return adaptarAuth(respuesta);
       },
     },
     catalogos: {
@@ -82,9 +84,9 @@ export function crearServiciosRest({
       comunas: async (idRegion, opciones) => {
         return listar(`ubicaciones/regiones/${idEntrada(idRegion)}/comunas`, adaptarComuna, opciones);
       },
-      estados: (opciones) => catalogo('ventas/catalogos/estados', 'idEstado', opciones),
-      metodosEnvio: (opciones) => listar('ventas/catalogos/metodos-envio', adaptarMetodoEnvio, opciones),
-      metodosPago: (opciones) => catalogo('ventas/catalogos/metodos-pago', 'idMetodoPago', opciones),
+      estados: (opciones) => catalogo('ventas/catalogos/estados', 'idEstado', opciones, restringido),
+      metodosEnvio: (opciones) => listar('ventas/catalogos/metodos-envio', adaptarMetodoEnvio, opciones, restringido),
+      metodosPago: (opciones) => catalogo('ventas/catalogos/metodos-pago', 'idMetodoPago', opciones, restringido),
     },
     ventas: {
       listar: (opciones) => listar('ventas', venta, opciones, restringido),

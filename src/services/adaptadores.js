@@ -178,6 +178,17 @@ export function prepararLogin({ correo, clave }) {
   return { correo: textoEntrada(correo, 'Correo'), password: textoEntrada(clave, 'Clave') };
 }
 
+export function adaptarAuth(datos) {
+  const { token, idUsuario, nombre, correo, rol } = objeto(datos, 'AuthResponse');
+  return {
+    token: texto(token, 'token'),
+    id: idRespuesta(idUsuario, 'idUsuario'),
+    nombre: texto(nombre, 'nombre'),
+    correo: texto(correo, 'correo'),
+    rol: texto(rol, 'rol'),
+  };
+}
+
 export function prepararRegistro(datos) {
   const { nombre, apellidos, direcciones } = datos;
   const usuario = {

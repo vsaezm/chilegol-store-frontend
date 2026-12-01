@@ -5,6 +5,9 @@ export function autorizaPeticionPrivada(identidad, ruta, { method = 'GET', json 
   if (method === 'GET') {
     if (ruta === 'ventas') return Boolean(permisos.ordenes);
     if (/^usuarios(?:\/\d+)?$/.test(ruta)) return Boolean(permisos.usuarios);
+    if (/^ventas\/catalogos\/(estados|metodos-envio|metodos-pago)$/.test(ruta)) {
+      return Boolean(permisos.comprasPropias);
+    }
     return Boolean(permisos.comprasPropias && ruta === `ventas/usuario/${identidad.id}`);
   }
   if (method === 'POST' && ruta === 'ventas') {

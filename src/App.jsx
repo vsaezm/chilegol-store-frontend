@@ -1,8 +1,9 @@
-import { useState, useEffect, useRef } from 'react';
+import { useState, useEffect, useMemo, useRef } from 'react';
 import { HashRouter, Routes, Route } from 'react-router-dom';
 import { getProductos } from './data/products';
 import { combinarCarrito, leerCarrito, guardarCarrito } from './data/carrito';
 import { getSesion, cerrarSesion, refrescarSesion } from './data/users';
+import { permisosDe } from './data/permisos';
 import MainLayout from './components/templates/MainLayout';
 import AdminLayout from './components/templates/AdminLayout';
 import AccesoPanel from './components/templates/AccesoPanel';
@@ -31,17 +32,20 @@ import MisCompras from './pages/MisCompras';
 import LoginApi from './pages/LoginApi';
 import AccesoApi from './components/templates/AccesoApi';
 import useSesionApi from './services/useSesionApi';
+import { crearProveedorJwt } from './services/proveedorJwt';
 
-const serviciosPublicos = crearServiciosRest({});
-
-export default function App({ modo = import.meta.env.VITE_MODO, servicios = serviciosPublicos } = {}) {
+export default function App({ modo = import.meta.env.VITE_MODO, servicios, urlBase = import.meta.env.VITE_API_URL } = {}) {
   const modoApi = modo === 'api';
-  return <Tienda key={modoApi ? 'api' : 'demo'} modoApi={modoApi} servicios={servicios} />;
+  return <Tienda key={modoApi ? `api:${urlBase}` : 'demo'} modoApi={modoApi} servicios={servicios} urlBase={urlBase} />;
 }
 
-function Tienda({ modoApi, servicios }) {
-  // El backend actual carece de un proveedor de autenticación verificado.
-  const sesionApi = useSesionApi();
+function Tienda({ modoApi, servicios, urlBase }) {
+  const proveedor = useMemo(() => modoApi ? crearProveedorJwt({ urlBase }) : null, [modoApi, urlBase]);
+  const sesionApi = useSesionApi(proveedor);
+  const { identidad, proteger } = sesionApi;
+  const api = useMemo(() => proveedor ? crearServiciosRest({
+    urlBase, solicitarRestringido: proteger(proveedor.solicitar),
+  }) : null, [urlBase, proveedor, proteger]);
   const [productos, setProductos] = useState(() => modoApi ? [] : getProductos());
   const [usuario, setUsuario] = useState(() => modoApi ? null : getSesion());
   const [carrito, setCarrito] = useState(() => leerCarrito(modoApi));
@@ -100,8 +104,9 @@ function Tienda({ modoApi, servicios }) {
 
   const recargarProductos = () => setProductos(getProductos());
   const recargarSesion = () => setUsuario(refrescarSesion());
-  const fuente = modoApi ? servicios : undefined;
-  const comprador = modoApi ? null : compradorDemo(usuario);
+  const fuente = api ? servicios ?? api : undefined;
+  const permisosApi = permisosDe(identidad?.rol);
+  const comprador = modoApi ? (permisosApi.comprasPropias ? identidad : null) : compradorDemo(usuario);
   const carritoDemo = modoApi ? [] : combinarCarrito(carrito, productos);
   const accionesCarrito = { onCambiarCantidad: cambiarCantidad, onEliminar: eliminarDelCarrito, onVaciar: vaciarCarrito };
 
@@ -109,7 +114,8 @@ function Tienda({ modoApi, servicios }) {
     <HashRouter>
       <Routes>
         {/* Tienda: páginas con barra superior */}
-        <Route element={<MainLayout totalItems={totalItems} usuario={modoApi ? null : usuario} onLogout={salir} modoApi={modoApi} />}>
+        <Route element={<MainLayout totalItems={totalItems} usuario={modoApi ? identidad : usuario}
+          onLogout={modoApi ? sesionApi.cerrar : salir} modoApi={modoApi} />}>
           <Route path="/" element={<Home productos={productos} servicios={fuente} onAgregar={agregarAlCarrito} />} />
           <Route path="/productos" element={<Products productos={productos} servicios={fuente} onAgregar={agregarAlCarrito} />} />
           <Route path="/products/:id" element={<ProductDetail productos={productos} servicios={fuente} onAgregar={agregarAlCarrito} />} />
@@ -117,27 +123,36 @@ function Tienda({ modoApi, servicios }) {
           <Route path="/nosotros" element={<About />} />
           <Route path="/contacto" element={<Contact />} />
           <Route path="/carrito" element={
-            modoApi ? <CarritoApi carrito={carrito} servicios={servicios} {...accionesCarrito} /> :
+            modoApi ? <CarritoApi carrito={carrito} servicios={fuente} {...accionesCarrito} /> :
               <Cart carrito={carritoDemo} {...accionesCarrito} />
           } />
           <Route path="/checkout" element={modoApi ? (
-            <CarritoApi carrito={carrito} servicios={servicios}>{(lineas) => <Checkout carrito={lineas} />}</CarritoApi>
+            <CarritoApi carrito={carrito} servicios={fuente}>{(lineas) => (
+              <Checkout carrito={lineas} usuario={comprador} servicios={api} onVaciarCarrito={vaciarCarrito} />
+            )}</CarritoApi>
           ) : <Checkout carrito={carritoDemo} usuario={comprador} demo servicios={serviciosCompraDemo}
             onVaciarCarrito={vaciarCarrito} verificarCarrito={(lineas) => combinarCarrito(lineas, getProductos())} />} />
-          <Route path="/pago-exitoso" element={<PaymentSuccess demo={!modoApi} />} />
-          <Route path="/mis-compras/:id?" element={<MisCompras usuario={comprador} ventas={modoApi ? null : serviciosCompraDemo.ventas} demo={!modoApi} />} />
+          <Route path="/pago-exitoso" element={modoApi ? (
+            <AccesoApi sesion={sesionApi} permiso="comprasPropias"><PaymentSuccess demo={false} usuario={comprador} /></AccesoApi>
+          ) : <PaymentSuccess demo />} />
+          <Route path="/mis-compras/:id?" element={<MisCompras usuario={comprador}
+            ventas={modoApi ? api.ventas : serviciosCompraDemo.ventas} demo={!modoApi} />} />
           <Route path="/login" element={modoApi ? <LoginApi sesion={sesionApi} /> : <Login onLogin={setUsuario} />} />
-          <Route path="/registro" element={modoApi ? <RegisterApi catalogos={servicios.catalogos} /> : <Register />} />
-          {modoApi && <>
-            <Route path="/admin/productos" element={<main className="trabajo">
-              <AccesoApi sesion={sesionApi} permiso="productos" bloqueado={<AdminProductsApi />} />
-            </main>} />
-            <Route path="/admin/usuarios" element={<main className="trabajo">
-              <AccesoApi sesion={sesionApi} permiso="usuarios" bloqueado={<UsuariosApi />} />
-            </main>} />
-            <Route path="/admin/*" element={<main className="trabajo"><AccesoApi sesion={sesionApi} permiso="panel" /></main>} />
-          </>}
+          <Route path="/registro" element={modoApi ? <RegisterApi catalogos={fuente.catalogos} registrar={api.usuarios.registrar} /> : <Register />} />
         </Route>
+
+        {modoApi && <Route path="/admin" element={<AdminLayout usuario={identidad} onLogout={sesionApi.cerrar} sesionApi={sesionApi} />}>
+          <Route index element={<AccesoApi sesion={sesionApi} permiso="resumen"><AdminDashboard servicios={api} /></AccesoApi>} />
+          <Route path="productos" element={<AccesoApi sesion={sesionApi} permiso="productos">
+            <AdminProductsApi servicios={api} puedeEditar={permisosApi.gestionarProductos} baseImagenes={api.origenImagenes} />
+          </AccesoApi>} />
+          <Route path="productos/:id" element={<AccesoApi sesion={sesionApi} permiso="productos">
+            <ProductDetail servicios={api} administrativo />
+          </AccesoApi>} />
+          <Route path="usuarios" element={<AccesoApi sesion={sesionApi} permiso="usuarios"><UsuariosApi servicio={api.usuarios} /></AccesoApi>} />
+          <Route path="ordenes/:id?" element={<AccesoApi sesion={sesionApi} permiso="ordenes"><AdminOrders servicio={api.ventas} /></AccesoApi>} />
+          <Route path="*" element={<p className="aviso">Sección administrativa no encontrada.</p>} />
+        </Route>}
 
         {/* Panel de administración */}
         {!modoApi && <Route

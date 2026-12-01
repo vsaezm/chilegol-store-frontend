@@ -2,12 +2,15 @@ import { act, fireEvent, render, screen, waitFor, within } from '@testing-librar
 import { MemoryRouter, Route, Routes } from 'react-router-dom';
 import { crearClienteApi } from '../../services/api';
 import { crearServiciosRest } from '../../services/rest';
+import { crearProveedorJwt } from '../../services/proveedorJwt';
+import { crearSesionApi } from '../../services/sesionApi';
 import AdminProductsApi from '../../pages/AdminProductsApi';
 import UsuariosApi from '../../pages/UsuariosApi';
 import RegisterApi from '../../pages/RegisterApi';
 import Checkout from '../../pages/Checkout';
 import PaymentSuccess from '../../pages/PaymentSuccess';
 import MisCompras from '../../pages/MisCompras';
+import App from '../../App';
 
 const base = 'https://flujos.example.invalid/api/v1';
 const region = { idRegion: 8, nombre: 'Región de prueba' };
@@ -40,13 +43,22 @@ describe('Flujos REST con transporte simulado', () => {
   let peticion;
   let lista;
   let responderVenta;
+  let rolActual;
+  let token;
 
   beforeEach(() => {
     lista = [producto];
+    rolActual = 'CLIENTE';
+    token = null;
     responderVenta = () => json(venta, 201);
     peticion = spyOn(window, 'fetch').and.callFake(async (url, opciones) => {
       const ruta = url.slice(base.length + 1);
       const { method, body } = opciones;
+      if (method === 'POST' && ruta === 'usuarios/login') {
+        const claims = { sub: usuario.correo, idUsuario: 19, rol: rolActual, exp: Math.floor(Date.now() / 1000) + 180 };
+        token = `cabecera.${btoa(JSON.stringify(claims)).replace(/=+$/, '')}.firma-ficticia`;
+        return json({ token, idUsuario: 19, nombre: usuario.nombre, correo: usuario.correo, rol: rolActual });
+      }
       if (method === 'POST' && ruta === 'ventas') return responderVenta();
       if (method === 'POST' && ruta === 'usuarios/registro') return json(usuario, 201);
       if (method === 'POST' && ruta === 'productos') {
@@ -63,13 +75,17 @@ describe('Flujos REST con transporte simulado', () => {
       }
       const respuestas = {
         productos: lista, 'productos/55': producto, 'catalogos/categorias': [categoria], 'catalogos/equipos': [equipo],
-        usuarios: [usuario], 'usuarios/19': usuario,
+        usuarios: [usuario], 'usuarios/19': { ...usuario, rol: { ...usuario.rol, nombre: rolActual } },
         'ubicaciones/regiones': [region, region2], 'ubicaciones/regiones/8/comunas': [comuna], 'ubicaciones/regiones/9/comunas': [comuna2],
         'ventas/catalogos/estados': [estado], 'ventas/catalogos/metodos-envio': [envio], 'ventas/catalogos/metodos-pago': [pago],
-        'ventas/usuario/19': [venta],
+        'ventas/usuario/19': [venta], ventas: [venta],
       };
       return Object.hasOwn(respuestas, ruta) && method === 'GET' ? json(respuestas[ruta]) : json({}, 404);
     });
+  });
+
+  afterEach(() => {
+    window.history.replaceState(null, '', window.location.pathname + window.location.search);
   });
 
   function cuerpoDe(metodo, ruta) {
@@ -144,7 +160,7 @@ describe('Flujos REST con transporte simulado', () => {
     return render(<MemoryRouter initialEntries={['/checkout']}><Routes>
       <Route path="/checkout" element={<Checkout usuario={{ id: 19, nombre: 'Cliente Ficticio', direcciones: [{ id: 7, calle: direccion.calle, numero: direccion.numero }] }}
         carrito={[{ id: 55, cantidad: 2, precio: 12000, stock: 4, nombre: producto.nombre }]} servicios={servicios} onVaciarCarrito={onVaciarCarrito} />} />
-      <Route path="/pago-exitoso" element={<PaymentSuccess demo={false} />} />
+      <Route path="/pago-exitoso" element={<PaymentSuccess demo={false} usuario={{ id: 19 }} />} />
     </Routes></MemoryRouter>);
   }
 
@@ -207,5 +223,85 @@ describe('Flujos REST con transporte simulado', () => {
     </Routes></MemoryRouter>);
     expect(await screen.findByRole('heading', { name: 'Orden #99' })).toBeTruthy();
     expect(peticion).toHaveBeenCalledOnceWith(`${base}/ventas/usuario/19`, jasmine.objectContaining({ method: 'GET' }));
+  });
+
+  async function iniciarSesion() {
+    const form = await screen.findByRole('form', { name: 'Inicio de sesión API' });
+    cambiar('Correo', usuario.correo);
+    cambiar('Contraseña', 'simulada');
+    fireEvent.submit(form);
+  }
+
+  it('conecta checkout e historial propio, restaura por perfil y elimina el JWT al salir', async () => {
+    window.history.replaceState(null, '', '#/checkout');
+    localStorage.setItem('cgs_carrito_api', JSON.stringify([{ id: 55, cantidad: 2 }]));
+    const vista = render(<App modo="api" urlBase={base} />);
+    fireEvent.click(await screen.findByRole('link', { name: 'Inicia sesión para continuar' }));
+    await iniciarSesion();
+    fireEvent.click(await screen.findByRole('link', { name: 'Continuar' }));
+    await completarCheckout();
+    expect(await screen.findByRole('heading', { name: 'Venta registrada' })).toBeTruthy();
+    fireEvent.click(screen.getByRole('link', { name: 'Mis compras' }));
+    fireEvent.click(await screen.findByRole('link', { name: 'Ver orden #99' }));
+    expect(await screen.findByRole('heading', { name: 'Orden #99' })).toBeTruthy();
+    vista.unmount();
+    render(<App modo="api" urlBase={base} />);
+    expect(await screen.findByRole('heading', { name: 'Orden #99' })).toBeTruthy();
+
+    const llamadas = peticion.calls.allArgs();
+    const privadas = llamadas.filter(([url]) => /\/(ventas(?:\/|$)|usuarios\/19$)/.test(url));
+    expect(privadas.length).toBeGreaterThan(5);
+    expect(privadas.every(([, init]) => init.headers.get('Authorization') === `Bearer ${token}`)).toBeTrue();
+    expect(llamadas.filter(([url]) => url.endsWith('/usuarios/19')).length).toBe(2);
+    expect(llamadas.filter(([url]) => url.endsWith('/usuarios/login')).length).toBe(1);
+    expect(llamadas.find(([url]) => url.endsWith('/usuarios/login'))[1].headers.has('Authorization')).toBeFalse();
+    expect(localStorage.getItem('cgs_carrito_api')).toBe('[]');
+
+    fireEvent.click(screen.getByRole('button', { name: /Cerrar sesión/ }));
+    expect(await screen.findByRole('link', { name: 'Inicia sesión para consultar tus compras' })).toBeTruthy();
+    expect(sessionStorage.getItem(`cgs_jwt:${base}`)).toBeNull();
+  });
+
+  for (const rol of ['ADMIN', 'VENDEDOR']) {
+    it(`conecta el panel API y aplica los permisos de ${rol}`, async () => {
+      rolActual = rol;
+      window.history.replaceState(null, '', '#/login');
+      render(<App modo="api" urlBase={base} />);
+      await iniciarSesion();
+      if (rol === 'ADMIN') {
+        fireEvent.click(await screen.findByRole('link', { name: 'Continuar' }));
+      }
+      const menu = within(await screen.findByRole('navigation', { name: 'Módulos de administración' }));
+      fireEvent.click(menu.getByRole('link', { name: 'Productos' }));
+      expect(await screen.findByRole('link', { name: producto.nombre })).toBeTruthy();
+      expect(Boolean(screen.queryByRole('button', { name: 'Nuevo producto' }))).toBe(rol === 'ADMIN');
+      expect(Boolean(menu.queryByRole('link', { name: 'Usuarios' }))).toBe(rol === 'ADMIN');
+      fireEvent.click(menu.getByRole('link', { name: 'Órdenes' }));
+      expect(await screen.findByRole('link', { name: 'Ver orden #99' })).toBeTruthy();
+      const [, init] = peticion.calls.allArgs().find(([url]) => url.endsWith('/ventas'));
+      expect(init.headers.get('Authorization')).toBe(`Bearer ${token}`);
+    });
+  }
+
+  it('elimina el JWT al vencer y rechaza una recarga con una copia expirada', async () => {
+    jasmine.clock().install();
+    jasmine.clock().mockDate();
+    const sesion = crearSesionApi(crearProveedorJwt({ urlBase: base }));
+    try {
+      await sesion.iniciar({ correo: usuario.correo, clave: 'simulada' });
+      expect(sesion.leer().estado).toBe('autenticada');
+      jasmine.clock().tick(181000);
+      expect(sesion.leer().estado).toBe('expirada');
+      const clave = `cgs_jwt:${base}`;
+      expect(sessionStorage.getItem(clave)).toBeNull();
+      sessionStorage.setItem(clave, token);
+      expect(await sesion.restaurar()).toBeFalse();
+      expect(sesion.leer().estado).toBe('expirada');
+      expect(peticion).toHaveBeenCalledTimes(2);
+      expect(sessionStorage.getItem(clave)).toBeNull();
+    } finally {
+      sesion.cancelar();
+      jasmine.clock().uninstall();
+    }
   });
 });

@@ -110,7 +110,8 @@ describe('Servicios REST de ChileGol', () => {
     ['POST', 'usuarios/registro', () => usuarios.registrar(datosRegistro), cuerpoRegistro,
       { ...usuario, direcciones: cuerpoRegistro.direcciones }, 201, { id: 301 }],
     ['POST', 'usuarios/login', () => usuarios.login(credenciales), { correo: usuario.correo, password: 'simulada' },
-      usuario, 200, jasmine.objectContaining({ id: 301, tipo: 'Cliente' })],
+      { token: 'jwt-simulado', idUsuario: 301, nombre: usuario.nombre, correo: usuario.correo, rol: 'CLIENTE' },
+      200, { id: 301, token: 'jwt-simulado', nombre: usuario.nombre, correo: usuario.correo, rol: 'CLIENTE' }],
     ['POST', 'ventas', () => ventas.registrar(datosVenta), cuerpoVenta,
       { ...cuerpoVenta, idVenta: 401, fecha: venta.fecha, total: 82990 }, 201,
       { id: 401, fecha: venta.fecha, total: 82990 }],
@@ -215,7 +216,7 @@ describe('Servicios REST de ChileGol', () => {
     expect(await catalogos.metodosEnvio()).toEqual([{ id: 81, nombre: 'Despacho', costo: 2990 }]);
   });
 
-  it('bloquea lecturas sensibles, login y escrituras sin transporte restringido', async () => {
+  it('bloquea las operaciones privadas sin transporte restringido', async () => {
     const bloqueados = crearServiciosRest({ solicitar, urlBase: base });
     const operaciones = [
       () => bloqueados.productos.crear(datosProducto),
@@ -223,8 +224,9 @@ describe('Servicios REST de ChileGol', () => {
       () => bloqueados.productos.eliminar(101),
       () => bloqueados.usuarios.listar(),
       () => bloqueados.usuarios.obtener(301),
-      () => bloqueados.usuarios.login(credenciales),
-      () => bloqueados.usuarios.registrar(datosRegistro),
+      () => bloqueados.catalogos.estados(),
+      () => bloqueados.catalogos.metodosEnvio(),
+      () => bloqueados.catalogos.metodosPago(),
       () => bloqueados.ventas.listar(),
       () => bloqueados.ventas.porUsuario(301),
       () => bloqueados.ventas.registrar(datosVenta),
@@ -268,6 +270,8 @@ describe('Servicios REST de ChileGol', () => {
     await expectAsync(usuarios.login(credenciales)).toBeRejectedWith(jasmine.objectContaining({
       status: 401, detalle: 'Credenciales inválidas',
     }));
+    responder(null);
+    await expectAsync(usuarios.login(credenciales)).toBeRejectedWith(jasmine.objectContaining({ status: 401 }));
     peticion.and.resolveTo(new Response('<html>'));
     await expectAsync(productos.listar()).toBeRejectedWithError(/JSON inválido/);
     const cancelacion = new DOMException('Cancelada', 'AbortError');

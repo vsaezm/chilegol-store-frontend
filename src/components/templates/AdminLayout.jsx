@@ -3,11 +3,16 @@
 
 import { Navigate, Outlet, useLocation } from 'react-router-dom';
 import AdminSidebar from '../organisms/AdminSidebar';
+import AccesoApi from './AccesoApi';
 import { permisosDe } from '../../data/permisos';
 import '../../assets/admin.css';
 
-export default function AdminLayout({ usuario, onLogout, onProductosCambiados, onSesionCambiada }) {
+export default function AdminLayout({ usuario, onLogout, onProductosCambiados, onSesionCambiada, sesionApi }) {
   const location = useLocation();
+
+  if (sesionApi && !usuario) {
+    return <main className="trabajo"><AccesoApi sesion={sesionApi} permiso="panel" /></main>;
+  }
 
   if (!usuario) {
     return (
@@ -20,13 +25,16 @@ export default function AdminLayout({ usuario, onLogout, onProductosCambiados, o
   }
 
   const permisos = permisosDe(usuario.rol);
+  if (sesionApi && !permisos.panel) {
+    return <main className="trabajo"><AccesoApi sesion={sesionApi} permiso="panel" /></main>;
+  }
   if (!permisos.panel) return <Navigate to={permisos.inicio} replace />;
 
   return (
     <div className="panel">
       <AdminSidebar usuario={usuario} permisos={permisos} onLogout={onLogout} />
       <main className="trabajo" id="contenido">
-        <p className="panel__modo">Modo demostración</p>
+        <p className="panel__modo">{sesionApi ? 'Modo API' : 'Modo demostración'}</p>
         {location.state?.accesoRestringido && (
           <p className="aviso aviso--alerta mb-4" role="status">Tu rol no tiene acceso a esa sección.</p>
         )}

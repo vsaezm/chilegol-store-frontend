@@ -1,9 +1,9 @@
 import { Link, useLocation } from 'react-router-dom';
 import { formatearPrecio } from '../utils/formato';
 
-export default function PaymentSuccess({ demo }) {
+export default function PaymentSuccess({ demo, usuario }) {
   const recibo = useLocation().state;
-  const venta = recibo?.demo === demo ? recibo?.venta : null;
+  const venta = recibo && recibo.demo === demo && (demo || (usuario && recibo.idUsuario === usuario.id)) ? recibo.venta : null;
   return (
     <main className="seccion"><div className="contenedor centrado">
       <div className="aviso su-20">

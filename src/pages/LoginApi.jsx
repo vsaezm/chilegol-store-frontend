@@ -1,4 +1,4 @@
-import { Link } from 'react-router-dom';
+import { Link, useLocation } from 'react-router-dom';
 import Button from '../components/atoms/Button';
 import Input from '../components/atoms/Input';
 import FormGroup from '../components/molecules/FormGroup';
@@ -7,6 +7,9 @@ import { permisosDe } from '../data/permisos';
 
 export default function LoginApi({ sesion }) {
   const { estado, identidad, accion } = sesion;
+  const { state } = useLocation();
+  const permisos = permisosDe(identidad?.rol);
+  const destino = permisos.comprasPropias && ['/checkout', '/mis-compras'].includes(state?.desde) ? state.desde : permisos.inicio;
   const mostrarFormulario = ['sinSesion', 'credencialesInvalidas', 'expirada', 'invalida'].includes(estado) ||
     (['error', 'denegada'].includes(estado) && accion === 'iniciar');
 
@@ -25,7 +28,7 @@ export default function LoginApi({ sesion }) {
       {estado === 'autenticada' ? (
         <>
           <p className="aviso" role="status">Sesión verificada para {identidad.nombre}.</p>
-          <Link className="boton boton--principal mt-3" to={permisosDe(identidad.rol).inicio}>Continuar</Link>
+          <Link className="boton boton--principal mt-3" to={destino}>Continuar</Link>
           <Button className="mt-3 ms-2" variant="secundario" onClick={sesion.cerrar}>Cerrar sesión API</Button>
         </>
       ) : <EstadoSesionApi sesion={sesion} />}
@@ -38,6 +41,7 @@ export default function LoginApi({ sesion }) {
           <div className="formulario__pie"><Button type="submit">Iniciar sesión</Button></div>
         </form>
       )}
+      {mostrarFormulario && <Link className="d-inline-block mt-3" to="/registro">Registrarme</Link>}
     </div></main>
   );
 }

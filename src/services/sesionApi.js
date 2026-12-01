@@ -2,7 +2,6 @@ import { nombreDeRol } from '../data/permisos';
 import { ErrorHttp } from './api';
 import { autorizaPeticionPrivada } from './permisosApi';
 
-// El futuro adaptador asigna estos motivos solo a partir del contrato del servidor.
 export class ErrorSesion extends Error {
   constructor(motivo) {
     super('La sesión fue rechazada.');
@@ -19,7 +18,12 @@ function identidadVerificada(datos) {
     throw new ErrorSesion('invalida');
   }
   const idDirecciones = Array.isArray(datos.idDirecciones) ? datos.idDirecciones.filter(idValido) : [];
-  return Object.freeze({ id: datos.id, nombre: datos.nombre.trim(), rol: nombreDeRol(datos.rol), idDirecciones: Object.freeze(idDirecciones) });
+  const identidad = { id: datos.id, nombre: datos.nombre.trim(), rol: nombreDeRol(datos.rol), idDirecciones: Object.freeze(idDirecciones) };
+  if (Array.isArray(datos.direcciones)) {
+    identidad.direcciones = Object.freeze(datos.direcciones.filter(({ id }) => idDirecciones.includes(id))
+      .map(({ id, calle, numero }) => Object.freeze({ id, calle, numero })));
+  }
+  return Object.freeze(identidad);
 }
 
 function rechazoDeSesion(error) {
@@ -39,6 +43,7 @@ function estadoDeFallo(error, accion) {
 export function crearSesionApi(servicio) {
   let actual = { estado: servicio ? 'comprobando' : 'bloqueada', identidad: null };
   let transicion = null;
+  let temporizador;
   let solicitudes = new AbortController();
   const suscriptores = new Set();
 
@@ -52,11 +57,26 @@ export function crearSesionApi(servicio) {
     solicitudes = new AbortController();
   }
 
+  function invalidar(estado) {
+    clearTimeout(temporizador);
+    servicio.descartar?.();
+    cancelarSolicitudes();
+    publicar(estado);
+  }
+
+  function programarExpiracion(expiraEn) {
+    if (!Number.isSafeInteger(expiraEn)) return;
+    const restante = expiraEn - Date.now();
+    if (restante <= 0) invalidar('expirada');
+    else temporizador = setTimeout(() => programarExpiracion(expiraEn), Math.min(restante, 2147483647));
+  }
+
   async function ejecutar(accion, espera, credenciales) {
     if (!servicio || transicion) return false;
     const operacion = new AbortController();
     transicion = operacion;
     const { signal } = operacion;
+    clearTimeout(temporizador);
     cancelarSolicitudes();
     publicar(espera, null, accion);
 
@@ -64,10 +84,14 @@ export function crearSesionApi(servicio) {
       const datos = accion === 'iniciar' ? await servicio.iniciar(credenciales, { signal }) : await servicio[accion]({ signal });
       if (signal.aborted) return false;
       if (accion === 'cerrar' || (accion === 'restaurar' && datos === null)) publicar('sinSesion');
-      else publicar('autenticada', identidadVerificada(datos));
+      else {
+        publicar('autenticada', identidadVerificada(datos));
+        programarExpiracion(datos.expiraEn);
+      }
       return true;
     } catch (error) {
       if (signal.aborted) return false;
+      if (rechazoDeSesion(error)) servicio.descartar?.();
       publicar(estadoDeFallo(error, accion), null, accion);
       return actual.estado === 'sinSesion' && accion === 'cerrar';
     } finally {
@@ -90,8 +114,7 @@ export function crearSesionApi(servicio) {
         signal.throwIfAborted();
         const rechazo = rechazoDeSesion(error);
         if (rechazo || (error instanceof ErrorHttp && error.status === 401)) {
-          cancelarSolicitudes();
-          publicar(rechazo ?? 'invalida');
+          invalidar(rechazo ?? 'invalida');
         }
         throw error;
       }
@@ -109,6 +132,7 @@ export function crearSesionApi(servicio) {
     cerrar: () => ejecutar('cerrar', 'cerrando'),
     proteger,
     cancelar() {
+      clearTimeout(temporizador);
       transicion?.abort();
       transicion = null;
       cancelarSolicitudes();

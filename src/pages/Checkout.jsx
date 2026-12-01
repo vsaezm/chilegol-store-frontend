@@ -54,7 +54,7 @@ export default function Checkout({ carrito, usuario, servicios, onVaciarCarrito,
         detalles: vigentes.map(({ id, cantidad }) => ({ idProducto: id, cantidad })),
       });
       onVaciarCarrito();
-      navigate('/pago-exitoso', { state: { venta, demo }, replace: true });
+      navigate('/pago-exitoso', { state: { venta, demo, idUsuario: usuario.id }, replace: true });
     } catch {
       setError('No se pudo confirmar la venta. Tu carrito se conservó. Revisa el historial antes de reintentar.');
     } finally {
