@@ -40,10 +40,11 @@ const cuerpoProducto = {
 const credenciales = { correo: usuario.correo, clave: 'simulada' };
 const datosRegistro = {
   ...credenciales, nombre: usuario.nombre, apellidos: usuario.apellido, tipo: 'Administrador',
-  rol: { idRol: 62, nombre: 'ADMIN' }, run: 'DEMO', fechaNacimiento: '2000-01-01',
+  rol: { idRol: 62, nombre: 'ADMIN' }, run: ' 01000005k ', fechaNacimiento: '2000-01-01',
   direcciones: [{ calle: 'Los Robles', numero: '45-B', detalle: 'Depto 3', idComuna: '21' }],
 };
 const cuerpoRegistro = {
+  run: '1000005K',
   correo: usuario.correo, password: 'simulada', nombre: usuario.nombre, apellido: usuario.apellido,
   direcciones: [{ calle: 'Los Robles', numero: '45-B', detalle: 'Depto 3', comuna: { idComuna: 21 } }],
 };
@@ -176,6 +177,20 @@ describe('Servicios REST de ChileGol', () => {
     expect(await productos.obtener(101)).toEqual(jasmine.objectContaining({ imagen: null, imagenes: [] }));
   });
 
+  it('resuelve imágenes locales del catálogo bajo el origen público configurado', async () => {
+    const apiPublica = crearServiciosRest({ urlBase: 'https://api.example.invalid/api/v1', solicitar });
+    const ruta = '/img/camiseta.webp?v=2#foto';
+    const urls = ['http://localhost:8081' + ruta, 'http://127.0.0.1:8081' + ruta,
+      'http://[::1]:8081' + ruta, ruta, 'https://cdn.example.invalid' + ruta,
+      'http://cuenta@localhost:8081' + ruta];
+    responder({ ...producto, imagenes: urls.map((url, i) => ({ idImagen: i + 1, url })) });
+    const resultado = await apiPublica.productos.obtener(101);
+    const publica = 'https://api.example.invalid' + ruta;
+    expect(resultado.imagen).toBe(publica);
+    expect(resultado.imagenes.map(({ src }) => src)).toEqual([publica, publica, publica, publica, urls[4], null]);
+    expect(resultado.imagenes.map(({ url }) => url)).toEqual(urls);
+  });
+
   it('adapta el usuario y sus direcciones sin exponer contraseñas', async () => {
     responder({ ...usuario, password: 'simulada' });
     expect(await usuarios.obtener(301)).toEqual({
@@ -249,6 +264,13 @@ describe('Servicios REST de ChileGol', () => {
     }] })).toBeRejectedWithError(TypeError, /Comuna/);
     await expectAsync(ventas.registrar({ ...datosVenta, detalles: [{ idProducto: 101, cantidad: -1 }] }))
       .toBeRejectedWithError(TypeError, /Cantidad/);
+    expect(peticion).not.toHaveBeenCalled();
+  });
+
+  it('rechaza RUN ausente, con separadores o con dígito incorrecto antes de hacer el POST', async () => {
+    for (const run of ['', '1.000.005-K', '10000050', '0000000']) {
+      await expectAsync(usuarios.registrar({ ...datosRegistro, run })).toBeRejectedWithError(TypeError, /RUN/);
+    }
     expect(peticion).not.toHaveBeenCalled();
   });
 

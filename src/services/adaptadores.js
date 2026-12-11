@@ -1,4 +1,5 @@
 import { nombreDeRol } from '../data/permisos';
+import { normalizarRun } from '../utils/validaciones';
 
 function respuestaInvalida(campo) {
   return new TypeError(`Respuesta de la API inválida: ${campo}.`);
@@ -60,13 +61,20 @@ export function urlImagen(url, origen) {
   if (typeof url !== 'string' || !url.trim()) return null;
   try {
     const destino = new URL(url, origen);
-    if (['http:', 'https:'].includes(destino.protocol) && !destino.username && !destino.password) {
-      return destino.href;
+    if (!['http:', 'https:'].includes(destino.protocol) || destino.username || destino.password) return null;
+    const servidorLocal = ['localhost', '127.0.0.1', '[::1]'].includes(destino.hostname);
+    if (origen && servidorLocal && destino.pathname.startsWith('/img/')) {
+      const imagen = new URL(origen);
+      if (!['http:', 'https:'].includes(imagen.protocol) || imagen.username || imagen.password) return null;
+      imagen.pathname = destino.pathname;
+      imagen.search = destino.search;
+      imagen.hash = destino.hash;
+      return imagen.href;
     }
+    return destino.href;
   } catch {
     return null;
   }
-  return null;
 }
 
 export function adaptarProducto(datos, origenImagenes) {
@@ -193,6 +201,7 @@ export function prepararRegistro(datos) {
   const { nombre, apellidos, direcciones } = datos;
   const usuario = {
     ...prepararLogin(datos),
+    run: normalizarRun(datos.run),
     nombre: textoEntrada(nombre, 'Nombre'),
     apellido: textoEntrada(apellidos, 'Apellido'),
   };

@@ -1,0 +1,1033 @@
+﻿{
+    "openapi":  "3.1.0",
+    "info":  {
+                 "title":  "OpenAPI definition",
+                 "version":  "v0"
+             },
+    "servers":  [
+                    {
+                        "url":  "http://localhost:8081",
+                        "description":  "Generated server url"
+                    }
+                ],
+    "security":  [
+                     {
+                         "bearerAuth":  [
+
+                                        ]
+                     }
+                 ],
+    "tags":  [
+                 {
+                     "name":  "Usuarios",
+                     "description":  "Registro, autenticaciÃ³n y consulta de usuarios"
+                 },
+                 {
+                     "name":  "CatÃ¡logos de Venta",
+                     "description":  "Estados de orden, mÃ©todos de envÃ­o y mÃ©todos de pago"
+                 },
+                 {
+                     "name":  "Ubicaciones y Roles",
+                     "description":  "Regiones, comunas y roles del sistema"
+                 },
+                 {
+                     "name":  "CatÃ¡logos de Producto",
+                     "description":  "CategorÃ­as y equipos disponibles"
+                 },
+                 {
+                     "name":  "Ventas",
+                     "description":  "GestiÃ³n de Ã³rdenes de compra y descuento de stock"
+                 },
+                 {
+                     "name":  "Productos",
+                     "description":  "GestiÃ³n del catÃ¡logo de camisetas y stock"
+                 }
+             ],
+    "paths":  {
+                  "/api/v1/productos/{id}":  {
+                                                 "get":  {
+                                                             "tags":  [
+                                                                          "Productos"
+                                                                      ],
+                                                             "summary":  "Obtener producto por ID",
+                                                             "operationId":  "obtenerPorId",
+                                                             "parameters":  [
+                                                                                {
+                                                                                    "name":  "id",
+                                                                                    "in":  "path",
+                                                                                    "required":  true,
+                                                                                    "schema":  {
+                                                                                                   "type":  "integer",
+                                                                                                   "format":  "int64"
+                                                                                               }
+                                                                                }
+                                                                            ],
+                                                             "responses":  {
+                                                                               "200":  {
+                                                                                           "description":  "OK",
+                                                                                           "content":  {
+                                                                                                           "*/*":  {
+                                                                                                                       "schema":  {
+                                                                                                                                      "$ref":  "#/components/schemas/Producto"
+                                                                                                                                  }
+                                                                                                                   }
+                                                                                                       }
+                                                                                       }
+                                                                           }
+                                                         },
+                                                 "put":  {
+                                                             "tags":  [
+                                                                          "Productos"
+                                                                      ],
+                                                             "summary":  "Actualizar un producto existente",
+                                                             "operationId":  "actualizar",
+                                                             "parameters":  [
+                                                                                {
+                                                                                    "name":  "id",
+                                                                                    "in":  "path",
+                                                                                    "required":  true,
+                                                                                    "schema":  {
+                                                                                                   "type":  "integer",
+                                                                                                   "format":  "int64"
+                                                                                               }
+                                                                                }
+                                                                            ],
+                                                             "requestBody":  {
+                                                                                 "content":  {
+                                                                                                 "application/json":  {
+                                                                                                                          "schema":  {
+                                                                                                                                         "$ref":  "#/components/schemas/Producto"
+                                                                                                                                     }
+                                                                                                                      }
+                                                                                             },
+                                                                                 "required":  true
+                                                                             },
+                                                             "responses":  {
+                                                                               "200":  {
+                                                                                           "description":  "OK",
+                                                                                           "content":  {
+                                                                                                           "*/*":  {
+                                                                                                                       "schema":  {
+                                                                                                                                      "$ref":  "#/components/schemas/Producto"
+                                                                                                                                  }
+                                                                                                                   }
+                                                                                                       }
+                                                                                       }
+                                                                           }
+                                                         },
+                                                 "delete":  {
+                                                                "tags":  [
+                                                                             "Productos"
+                                                                         ],
+                                                                "summary":  "Eliminar un producto",
+                                                                "operationId":  "eliminar",
+                                                                "parameters":  [
+                                                                                   {
+                                                                                       "name":  "id",
+                                                                                       "in":  "path",
+                                                                                       "required":  true,
+                                                                                       "schema":  {
+                                                                                                      "type":  "integer",
+                                                                                                      "format":  "int64"
+                                                                                                  }
+                                                                                   }
+                                                                               ],
+                                                                "responses":  {
+                                                                                  "200":  {
+                                                                                              "description":  "OK"
+                                                                                          }
+                                                                              }
+                                                            }
+                                             },
+                  "/api/v1/ventas":  {
+                                         "get":  {
+                                                     "tags":  [
+                                                                  "Ventas"
+                                                              ],
+                                                     "summary":  "Listar todas las ventas",
+                                                     "operationId":  "listarTodas",
+                                                     "responses":  {
+                                                                       "200":  {
+                                                                                   "description":  "OK",
+                                                                                   "content":  {
+                                                                                                   "*/*":  {
+                                                                                                               "schema":  {
+                                                                                                                              "type":  "array",
+                                                                                                                              "items":  {
+                                                                                                                                            "$ref":  "#/components/schemas/Venta"
+                                                                                                                                        }
+                                                                                                                          }
+                                                                                                           }
+                                                                                               }
+                                                                               }
+                                                                   }
+                                                 },
+                                         "post":  {
+                                                      "tags":  [
+                                                                   "Ventas"
+                                                               ],
+                                                      "summary":  "Registrar una nueva venta",
+                                                      "operationId":  "registrarVenta",
+                                                      "requestBody":  {
+                                                                          "content":  {
+                                                                                          "application/json":  {
+                                                                                                                   "schema":  {
+                                                                                                                                  "$ref":  "#/components/schemas/Venta"
+                                                                                                                              }
+                                                                                                               }
+                                                                                      },
+                                                                          "required":  true
+                                                                      },
+                                                      "responses":  {
+                                                                        "200":  {
+                                                                                    "description":  "OK",
+                                                                                    "content":  {
+                                                                                                    "*/*":  {
+                                                                                                                "schema":  {
+                                                                                                                               "type":  "object"
+                                                                                                                           }
+                                                                                                            }
+                                                                                                }
+                                                                                }
+                                                                    }
+                                                  }
+                                     },
+                  "/api/v1/usuarios/registro":  {
+                                                    "post":  {
+                                                                 "tags":  [
+                                                                              "Usuarios"
+                                                                          ],
+                                                                 "summary":  "Registrar un nuevo usuario",
+                                                                 "operationId":  "registrar",
+                                                                 "requestBody":  {
+                                                                                     "content":  {
+                                                                                                     "application/json":  {
+                                                                                                                              "schema":  {
+                                                                                                                                             "$ref":  "#/components/schemas/Usuario"
+                                                                                                                                         }
+                                                                                                                          }
+                                                                                                 },
+                                                                                     "required":  true
+                                                                                 },
+                                                                 "responses":  {
+                                                                                   "200":  {
+                                                                                               "description":  "OK",
+                                                                                               "content":  {
+                                                                                                               "*/*":  {
+                                                                                                                           "schema":  {
+                                                                                                                                          "type":  "object"
+                                                                                                                                      }
+                                                                                                                       }
+                                                                                                           }
+                                                                                           }
+                                                                               }
+                                                             }
+                                                },
+                  "/api/v1/usuarios/login":  {
+                                                 "post":  {
+                                                              "tags":  [
+                                                                           "Usuarios"
+                                                                       ],
+                                                              "summary":  "Iniciar sesiÃ³n con correo y contraseÃ±a",
+                                                              "operationId":  "login",
+                                                              "requestBody":  {
+                                                                                  "content":  {
+                                                                                                  "application/json":  {
+                                                                                                                           "schema":  {
+                                                                                                                                          "$ref":  "#/components/schemas/LoginRequest"
+                                                                                                                                      }
+                                                                                                                       }
+                                                                                              },
+                                                                                  "required":  true
+                                                                              },
+                                                              "responses":  {
+                                                                                "200":  {
+                                                                                            "description":  "OK",
+                                                                                            "content":  {
+                                                                                                            "*/*":  {
+                                                                                                                        "schema":  {
+                                                                                                                                       "type":  "object"
+                                                                                                                                   }
+                                                                                                                    }
+                                                                                                        }
+                                                                                        }
+                                                                            }
+                                                          }
+                                             },
+                  "/api/v1/productos":  {
+                                            "get":  {
+                                                        "tags":  [
+                                                                     "Productos"
+                                                                 ],
+                                                        "summary":  "Listar todos los productos",
+                                                        "operationId":  "listarTodos",
+                                                        "responses":  {
+                                                                          "200":  {
+                                                                                      "description":  "OK",
+                                                                                      "content":  {
+                                                                                                      "*/*":  {
+                                                                                                                  "schema":  {
+                                                                                                                                 "type":  "array",
+                                                                                                                                 "items":  {
+                                                                                                                                               "$ref":  "#/components/schemas/Producto"
+                                                                                                                                           }
+                                                                                                                             }
+                                                                                                              }
+                                                                                                  }
+                                                                                  }
+                                                                      }
+                                                    },
+                                            "post":  {
+                                                         "tags":  [
+                                                                      "Productos"
+                                                                  ],
+                                                         "summary":  "Crear un nuevo producto",
+                                                         "operationId":  "crear",
+                                                         "requestBody":  {
+                                                                             "content":  {
+                                                                                             "application/json":  {
+                                                                                                                      "schema":  {
+                                                                                                                                     "$ref":  "#/components/schemas/Producto"
+                                                                                                                                 }
+                                                                                                                  }
+                                                                                         },
+                                                                             "required":  true
+                                                                         },
+                                                         "responses":  {
+                                                                           "200":  {
+                                                                                       "description":  "OK",
+                                                                                       "content":  {
+                                                                                                       "*/*":  {
+                                                                                                                   "schema":  {
+                                                                                                                                  "$ref":  "#/components/schemas/Producto"
+                                                                                                                              }
+                                                                                                               }
+                                                                                                   }
+                                                                                   }
+                                                                       }
+                                                     }
+                                        },
+                  "/api/v1/ventas/usuario/{idUsuario}":  {
+                                                             "get":  {
+                                                                         "tags":  [
+                                                                                      "Ventas"
+                                                                                  ],
+                                                                         "summary":  "Listar historial de compras de un usuario",
+                                                                         "operationId":  "listarPorUsuario",
+                                                                         "parameters":  [
+                                                                                            {
+                                                                                                "name":  "idUsuario",
+                                                                                                "in":  "path",
+                                                                                                "required":  true,
+                                                                                                "schema":  {
+                                                                                                               "type":  "integer",
+                                                                                                               "format":  "int64"
+                                                                                                           }
+                                                                                            }
+                                                                                        ],
+                                                                         "responses":  {
+                                                                                           "200":  {
+                                                                                                       "description":  "OK",
+                                                                                                       "content":  {
+                                                                                                                       "*/*":  {
+                                                                                                                                   "schema":  {
+                                                                                                                                                  "type":  "object"
+                                                                                                                                              }
+                                                                                                                               }
+                                                                                                                   }
+                                                                                                   }
+                                                                                       }
+                                                                     }
+                                                         },
+                  "/api/v1/ventas/catalogos/metodos-pago":  {
+                                                                "get":  {
+                                                                            "tags":  [
+                                                                                         "CatÃ¡logos de Venta"
+                                                                                     ],
+                                                                            "summary":  "Listar mÃ©todos de pago",
+                                                                            "operationId":  "listarMetodosPago",
+                                                                            "responses":  {
+                                                                                              "200":  {
+                                                                                                          "description":  "OK",
+                                                                                                          "content":  {
+                                                                                                                          "*/*":  {
+                                                                                                                                      "schema":  {
+                                                                                                                                                     "type":  "array",
+                                                                                                                                                     "items":  {
+                                                                                                                                                                   "$ref":  "#/components/schemas/MetodoPago"
+                                                                                                                                                               }
+                                                                                                                                                 }
+                                                                                                                                  }
+                                                                                                                      }
+                                                                                                      }
+                                                                                          }
+                                                                        }
+                                                            },
+                  "/api/v1/ventas/catalogos/metodos-envio":  {
+                                                                 "get":  {
+                                                                             "tags":  [
+                                                                                          "CatÃ¡logos de Venta"
+                                                                                      ],
+                                                                             "summary":  "Listar mÃ©todos de envÃ­o",
+                                                                             "operationId":  "listarMetodosEnvio",
+                                                                             "responses":  {
+                                                                                               "200":  {
+                                                                                                           "description":  "OK",
+                                                                                                           "content":  {
+                                                                                                                           "*/*":  {
+                                                                                                                                       "schema":  {
+                                                                                                                                                      "type":  "array",
+                                                                                                                                                      "items":  {
+                                                                                                                                                                    "$ref":  "#/components/schemas/MetodoEnvio"
+                                                                                                                                                                }
+                                                                                                                                                  }
+                                                                                                                                   }
+                                                                                                                       }
+                                                                                                       }
+                                                                                           }
+                                                                         }
+                                                             },
+                  "/api/v1/ventas/catalogos/estados":  {
+                                                           "get":  {
+                                                                       "tags":  [
+                                                                                    "CatÃ¡logos de Venta"
+                                                                                ],
+                                                                       "summary":  "Listar estados de orden",
+                                                                       "operationId":  "listarEstados",
+                                                                       "responses":  {
+                                                                                         "200":  {
+                                                                                                     "description":  "OK",
+                                                                                                     "content":  {
+                                                                                                                     "*/*":  {
+                                                                                                                                 "schema":  {
+                                                                                                                                                "type":  "array",
+                                                                                                                                                "items":  {
+                                                                                                                                                              "$ref":  "#/components/schemas/Estado"
+                                                                                                                                                          }
+                                                                                                                                            }
+                                                                                                                             }
+                                                                                                                 }
+                                                                                                 }
+                                                                                     }
+                                                                   }
+                                                       },
+                  "/api/v1/usuarios":  {
+                                           "get":  {
+                                                       "tags":  [
+                                                                    "Usuarios"
+                                                                ],
+                                                       "summary":  "Listar todos los usuarios",
+                                                       "operationId":  "listarTodos_1",
+                                                       "responses":  {
+                                                                         "200":  {
+                                                                                     "description":  "OK",
+                                                                                     "content":  {
+                                                                                                     "*/*":  {
+                                                                                                                 "schema":  {
+                                                                                                                                "type":  "array",
+                                                                                                                                "items":  {
+                                                                                                                                              "$ref":  "#/components/schemas/Usuario"
+                                                                                                                                          }
+                                                                                                                            }
+                                                                                                             }
+                                                                                                 }
+                                                                                 }
+                                                                     }
+                                                   }
+                                       },
+                  "/api/v1/usuarios/{id}":  {
+                                                "get":  {
+                                                            "tags":  [
+                                                                         "Usuarios"
+                                                                     ],
+                                                            "summary":  "Obtener usuario por ID",
+                                                            "operationId":  "obtenerPorId_1",
+                                                            "parameters":  [
+                                                                               {
+                                                                                   "name":  "id",
+                                                                                   "in":  "path",
+                                                                                   "required":  true,
+                                                                                   "schema":  {
+                                                                                                  "type":  "integer",
+                                                                                                  "format":  "int64"
+                                                                                              }
+                                                                               }
+                                                                           ],
+                                                            "responses":  {
+                                                                              "200":  {
+                                                                                          "description":  "OK",
+                                                                                          "content":  {
+                                                                                                          "*/*":  {
+                                                                                                                      "schema":  {
+                                                                                                                                     "type":  "object"
+                                                                                                                                 }
+                                                                                                                  }
+                                                                                                      }
+                                                                                      }
+                                                                          }
+                                                        }
+                                            },
+                  "/api/v1/ubicaciones/roles":  {
+                                                    "get":  {
+                                                                "tags":  [
+                                                                             "Ubicaciones y Roles"
+                                                                         ],
+                                                                "summary":  "Listar roles disponibles",
+                                                                "operationId":  "listarRoles",
+                                                                "responses":  {
+                                                                                  "200":  {
+                                                                                              "description":  "OK",
+                                                                                              "content":  {
+                                                                                                              "*/*":  {
+                                                                                                                          "schema":  {
+                                                                                                                                         "type":  "array",
+                                                                                                                                         "items":  {
+                                                                                                                                                       "$ref":  "#/components/schemas/Rol"
+                                                                                                                                                   }
+                                                                                                                                     }
+                                                                                                                      }
+                                                                                                          }
+                                                                                          }
+                                                                              }
+                                                            }
+                                                },
+                  "/api/v1/ubicaciones/regiones":  {
+                                                       "get":  {
+                                                                   "tags":  [
+                                                                                "Ubicaciones y Roles"
+                                                                            ],
+                                                                   "summary":  "Listar todas las regiones",
+                                                                   "operationId":  "listarRegiones",
+                                                                   "responses":  {
+                                                                                     "200":  {
+                                                                                                 "description":  "OK",
+                                                                                                 "content":  {
+                                                                                                                 "*/*":  {
+                                                                                                                             "schema":  {
+                                                                                                                                            "type":  "array",
+                                                                                                                                            "items":  {
+                                                                                                                                                          "$ref":  "#/components/schemas/Region"
+                                                                                                                                                      }
+                                                                                                                                        }
+                                                                                                                         }
+                                                                                                             }
+                                                                                             }
+                                                                                 }
+                                                               }
+                                                   },
+                  "/api/v1/ubicaciones/regiones/{idRegion}/comunas":  {
+                                                                          "get":  {
+                                                                                      "tags":  [
+                                                                                                   "Ubicaciones y Roles"
+                                                                                               ],
+                                                                                      "summary":  "Listar comunas de una regiÃ³n",
+                                                                                      "operationId":  "listarComunas",
+                                                                                      "parameters":  [
+                                                                                                         {
+                                                                                                             "name":  "idRegion",
+                                                                                                             "in":  "path",
+                                                                                                             "required":  true,
+                                                                                                             "schema":  {
+                                                                                                                            "type":  "integer",
+                                                                                                                            "format":  "int64"
+                                                                                                                        }
+                                                                                                         }
+                                                                                                     ],
+                                                                                      "responses":  {
+                                                                                                        "200":  {
+                                                                                                                    "description":  "OK",
+                                                                                                                    "content":  {
+                                                                                                                                    "*/*":  {
+                                                                                                                                                "schema":  {
+                                                                                                                                                               "type":  "array",
+                                                                                                                                                               "items":  {
+                                                                                                                                                                             "$ref":  "#/components/schemas/Comuna"
+                                                                                                                                                                         }
+                                                                                                                                                           }
+                                                                                                                                            }
+                                                                                                                                }
+                                                                                                                }
+                                                                                                    }
+                                                                                  }
+                                                                      },
+                  "/api/v1/productos/equipo/{idEquipo}":  {
+                                                              "get":  {
+                                                                          "tags":  [
+                                                                                       "Productos"
+                                                                                   ],
+                                                                          "summary":  "Filtrar productos por equipo",
+                                                                          "operationId":  "listarPorEquipo",
+                                                                          "parameters":  [
+                                                                                             {
+                                                                                                 "name":  "idEquipo",
+                                                                                                 "in":  "path",
+                                                                                                 "required":  true,
+                                                                                                 "schema":  {
+                                                                                                                "type":  "integer",
+                                                                                                                "format":  "int64"
+                                                                                                            }
+                                                                                             }
+                                                                                         ],
+                                                                          "responses":  {
+                                                                                            "200":  {
+                                                                                                        "description":  "OK",
+                                                                                                        "content":  {
+                                                                                                                        "*/*":  {
+                                                                                                                                    "schema":  {
+                                                                                                                                                   "type":  "array",
+                                                                                                                                                   "items":  {
+                                                                                                                                                                 "$ref":  "#/components/schemas/Producto"
+                                                                                                                                                             }
+                                                                                                                                               }
+                                                                                                                                }
+                                                                                                                    }
+                                                                                                    }
+                                                                                        }
+                                                                      }
+                                                          },
+                  "/api/v1/productos/categoria/{idCategoria}":  {
+                                                                    "get":  {
+                                                                                "tags":  [
+                                                                                             "Productos"
+                                                                                         ],
+                                                                                "summary":  "Filtrar productos por categorÃ­a",
+                                                                                "operationId":  "listarPorCategoria",
+                                                                                "parameters":  [
+                                                                                                   {
+                                                                                                       "name":  "idCategoria",
+                                                                                                       "in":  "path",
+                                                                                                       "required":  true,
+                                                                                                       "schema":  {
+                                                                                                                      "type":  "integer",
+                                                                                                                      "format":  "int64"
+                                                                                                                  }
+                                                                                                   }
+                                                                                               ],
+                                                                                "responses":  {
+                                                                                                  "200":  {
+                                                                                                              "description":  "OK",
+                                                                                                              "content":  {
+                                                                                                                              "*/*":  {
+                                                                                                                                          "schema":  {
+                                                                                                                                                         "type":  "array",
+                                                                                                                                                         "items":  {
+                                                                                                                                                                       "$ref":  "#/components/schemas/Producto"
+                                                                                                                                                                   }
+                                                                                                                                                     }
+                                                                                                                                      }
+                                                                                                                          }
+                                                                                                          }
+                                                                                              }
+                                                                            }
+                                                                },
+                  "/api/v1/catalogos/equipos":  {
+                                                    "get":  {
+                                                                "tags":  [
+                                                                             "CatÃ¡logos de Producto"
+                                                                         ],
+                                                                "summary":  "Listar todos los equipos",
+                                                                "operationId":  "listarEquipos",
+                                                                "responses":  {
+                                                                                  "200":  {
+                                                                                              "description":  "OK",
+                                                                                              "content":  {
+                                                                                                              "*/*":  {
+                                                                                                                          "schema":  {
+                                                                                                                                         "type":  "array",
+                                                                                                                                         "items":  {
+                                                                                                                                                       "$ref":  "#/components/schemas/Equipo"
+                                                                                                                                                   }
+                                                                                                                                     }
+                                                                                                                      }
+                                                                                                          }
+                                                                                          }
+                                                                              }
+                                                            }
+                                                },
+                  "/api/v1/catalogos/categorias":  {
+                                                       "get":  {
+                                                                   "tags":  [
+                                                                                "CatÃ¡logos de Producto"
+                                                                            ],
+                                                                   "summary":  "Listar todas las categorÃ­as",
+                                                                   "operationId":  "listarCategorias",
+                                                                   "responses":  {
+                                                                                     "200":  {
+                                                                                                 "description":  "OK",
+                                                                                                 "content":  {
+                                                                                                                 "*/*":  {
+                                                                                                                             "schema":  {
+                                                                                                                                            "type":  "array",
+                                                                                                                                            "items":  {
+                                                                                                                                                          "$ref":  "#/components/schemas/Categoria"
+                                                                                                                                                      }
+                                                                                                                                        }
+                                                                                                                         }
+                                                                                                             }
+                                                                                             }
+                                                                                 }
+                                                               }
+                                                   }
+              },
+    "components":  {
+                       "schemas":  {
+                                       "Categoria":  {
+                                                         "type":  "object",
+                                                         "properties":  {
+                                                                            "idCategoria":  {
+                                                                                                "type":  "integer",
+                                                                                                "format":  "int64"
+                                                                                            },
+                                                                            "nombre":  {
+                                                                                           "type":  "string",
+                                                                                           "minLength":  1
+                                                                                       }
+                                                                        },
+                                                         "required":  [
+                                                                          "nombre"
+                                                                      ]
+                                                     },
+                                       "Equipo":  {
+                                                      "type":  "object",
+                                                      "properties":  {
+                                                                         "idEquipo":  {
+                                                                                          "type":  "integer",
+                                                                                          "format":  "int64"
+                                                                                      },
+                                                                         "nombre":  {
+                                                                                        "type":  "string",
+                                                                                        "minLength":  1
+                                                                                    }
+                                                                     },
+                                                      "required":  [
+                                                                       "nombre"
+                                                                   ]
+                                                  },
+                                       "Imagen":  {
+                                                      "type":  "object",
+                                                      "properties":  {
+                                                                         "idImagen":  {
+                                                                                          "type":  "integer",
+                                                                                          "format":  "int64"
+                                                                                      },
+                                                                         "url":  {
+                                                                                     "type":  "string",
+                                                                                     "minLength":  1
+                                                                                 },
+                                                                         "producto":  {
+                                                                                          "$ref":  "#/components/schemas/Producto"
+                                                                                      }
+                                                                     },
+                                                      "required":  [
+                                                                       "url"
+                                                                   ]
+                                                  },
+                                       "Producto":  {
+                                                        "type":  "object",
+                                                        "properties":  {
+                                                                           "idProducto":  {
+                                                                                              "type":  "integer",
+                                                                                              "format":  "int64"
+                                                                                          },
+                                                                           "nombre":  {
+                                                                                          "type":  "string",
+                                                                                          "maxLength":  100,
+                                                                                          "minLength":  0
+                                                                                      },
+                                                                           "precio":  {
+                                                                                          "type":  "integer",
+                                                                                          "format":  "int32",
+                                                                                          "minimum":  0
+                                                                                      },
+                                                                           "stock":  {
+                                                                                         "type":  "integer",
+                                                                                         "format":  "int32",
+                                                                                         "minimum":  0
+                                                                                     },
+                                                                           "categoria":  {
+                                                                                             "$ref":  "#/components/schemas/Categoria"
+                                                                                         },
+                                                                           "equipo":  {
+                                                                                          "$ref":  "#/components/schemas/Equipo"
+                                                                                      },
+                                                                           "imagenes":  {
+                                                                                            "type":  "array",
+                                                                                            "items":  {
+                                                                                                          "$ref":  "#/components/schemas/Imagen"
+                                                                                                      }
+                                                                                        }
+                                                                       },
+                                                        "required":  [
+                                                                         "categoria",
+                                                                         "equipo",
+                                                                         "nombre",
+                                                                         "precio",
+                                                                         "stock"
+                                                                     ]
+                                                    },
+                                       "Comuna":  {
+                                                      "type":  "object",
+                                                      "properties":  {
+                                                                         "idComuna":  {
+                                                                                          "type":  "integer",
+                                                                                          "format":  "int64"
+                                                                                      },
+                                                                         "nombre":  {
+                                                                                        "type":  "string",
+                                                                                        "minLength":  1
+                                                                                    },
+                                                                         "region":  {
+                                                                                        "$ref":  "#/components/schemas/Region"
+                                                                                    }
+                                                                     },
+                                                      "required":  [
+                                                                       "nombre"
+                                                                   ]
+                                                  },
+                                       "DetalleVenta":  {
+                                                            "type":  "object",
+                                                            "properties":  {
+                                                                               "idDetalle":  {
+                                                                                                 "type":  "integer",
+                                                                                                 "format":  "int64"
+                                                                                             },
+                                                                               "cantidad":  {
+                                                                                                "type":  "integer",
+                                                                                                "format":  "int32"
+                                                                                            },
+                                                                               "precioUnitario":  {
+                                                                                                      "type":  "integer",
+                                                                                                      "format":  "int32"
+                                                                                                  },
+                                                                               "venta":  {
+                                                                                             "$ref":  "#/components/schemas/Venta"
+                                                                                         },
+                                                                               "producto":  {
+                                                                                                "$ref":  "#/components/schemas/Producto"
+                                                                                            }
+                                                                           },
+                                                            "required":  [
+                                                                             "cantidad"
+                                                                         ]
+                                                        },
+                                       "Direccion":  {
+                                                         "type":  "object",
+                                                         "properties":  {
+                                                                            "idDireccion":  {
+                                                                                                "type":  "integer",
+                                                                                                "format":  "int64"
+                                                                                            },
+                                                                            "calle":  {
+                                                                                          "type":  "string",
+                                                                                          "minLength":  1
+                                                                                      },
+                                                                            "numero":  {
+                                                                                           "type":  "string",
+                                                                                           "minLength":  1
+                                                                                       },
+                                                                            "detalle":  {
+                                                                                            "type":  "string"
+                                                                                        },
+                                                                            "comuna":  {
+                                                                                           "$ref":  "#/components/schemas/Comuna"
+                                                                                       },
+                                                                            "usuario":  {
+                                                                                            "$ref":  "#/components/schemas/Usuario"
+                                                                                        }
+                                                                        },
+                                                         "required":  [
+                                                                          "calle",
+                                                                          "numero"
+                                                                      ]
+                                                     },
+                                       "Estado":  {
+                                                      "type":  "object",
+                                                      "properties":  {
+                                                                         "idEstado":  {
+                                                                                          "type":  "integer",
+                                                                                          "format":  "int64"
+                                                                                      },
+                                                                         "nombre":  {
+                                                                                        "type":  "string",
+                                                                                        "minLength":  1
+                                                                                    }
+                                                                     },
+                                                      "required":  [
+                                                                       "nombre"
+                                                                   ]
+                                                  },
+                                       "MetodoEnvio":  {
+                                                           "type":  "object",
+                                                           "properties":  {
+                                                                              "idMetodoEnvio":  {
+                                                                                                    "type":  "integer",
+                                                                                                    "format":  "int64"
+                                                                                                },
+                                                                              "nombre":  {
+                                                                                             "type":  "string",
+                                                                                             "minLength":  1
+                                                                                         },
+                                                                              "costo":  {
+                                                                                            "type":  "integer",
+                                                                                            "format":  "int32"
+                                                                                        }
+                                                                          },
+                                                           "required":  [
+                                                                            "costo",
+                                                                            "nombre"
+                                                                        ]
+                                                       },
+                                       "MetodoPago":  {
+                                                          "type":  "object",
+                                                          "properties":  {
+                                                                             "idMetodoPago":  {
+                                                                                                  "type":  "integer",
+                                                                                                  "format":  "int64"
+                                                                                              },
+                                                                             "nombre":  {
+                                                                                            "type":  "string",
+                                                                                            "minLength":  1
+                                                                                        }
+                                                                         },
+                                                          "required":  [
+                                                                           "nombre"
+                                                                       ]
+                                                      },
+                                       "Region":  {
+                                                      "type":  "object",
+                                                      "properties":  {
+                                                                         "idRegion":  {
+                                                                                          "type":  "integer",
+                                                                                          "format":  "int64"
+                                                                                      },
+                                                                         "nombre":  {
+                                                                                        "type":  "string",
+                                                                                        "minLength":  1
+                                                                                    }
+                                                                     },
+                                                      "required":  [
+                                                                       "nombre"
+                                                                   ]
+                                                  },
+                                       "Rol":  {
+                                                   "type":  "object",
+                                                   "properties":  {
+                                                                      "idRol":  {
+                                                                                    "type":  "integer",
+                                                                                    "format":  "int64"
+                                                                                },
+                                                                      "nombre":  {
+                                                                                     "type":  "string",
+                                                                                     "minLength":  1
+                                                                                 }
+                                                                  },
+                                                   "required":  [
+                                                                    "nombre"
+                                                                ]
+                                               },
+                                       "Usuario":  {
+                                                       "type":  "object",
+                                                       "properties":  {
+                                                                          "idUsuario":  {
+                                                                                            "type":  "integer",
+                                                                                            "format":  "int64"
+                                                                                        },
+                                                                          "run":  {
+                                                                                      "type":  "string",
+                                                                                      "writeOnly":  true
+                                                                                  },
+                                                                          "nombre":  {
+                                                                                         "type":  "string",
+                                                                                         "minLength":  1
+                                                                                     },
+                                                                          "apellido":  {
+                                                                                           "type":  "string",
+                                                                                           "minLength":  1
+                                                                                       },
+                                                                          "correo":  {
+                                                                                         "type":  "string",
+                                                                                         "format":  "email",
+                                                                                         "minLength":  1
+                                                                                     },
+                                                                          "password":  {
+                                                                                           "type":  "string",
+                                                                                           "minLength":  1,
+                                                                                           "writeOnly":  true
+                                                                                       },
+                                                                          "rol":  {
+                                                                                      "$ref":  "#/components/schemas/Rol"
+                                                                                  },
+                                                                          "direcciones":  {
+                                                                                              "type":  "array",
+                                                                                              "items":  {
+                                                                                                            "$ref":  "#/components/schemas/Direccion"
+                                                                                                        }
+                                                                                          }
+                                                                      },
+                                                       "required":  [
+                                                                        "apellido",
+                                                                        "correo",
+                                                                        "nombre",
+                                                                        "password"
+                                                                    ]
+                                                   },
+                                       "Venta":  {
+                                                     "type":  "object",
+                                                     "properties":  {
+                                                                        "idVenta":  {
+                                                                                        "type":  "integer",
+                                                                                        "format":  "int64"
+                                                                                    },
+                                                                        "fecha":  {
+                                                                                      "type":  "string",
+                                                                                      "format":  "date-time"
+                                                                                  },
+                                                                        "total":  {
+                                                                                      "type":  "integer",
+                                                                                      "format":  "int32"
+                                                                                  },
+                                                                        "usuario":  {
+                                                                                        "$ref":  "#/components/schemas/Usuario"
+                                                                                    },
+                                                                        "direccion":  {
+                                                                                          "$ref":  "#/components/schemas/Direccion"
+                                                                                      },
+                                                                        "estado":  {
+                                                                                       "$ref":  "#/components/schemas/Estado"
+                                                                                   },
+                                                                        "metodoEnvio":  {
+                                                                                            "$ref":  "#/components/schemas/MetodoEnvio"
+                                                                                        },
+                                                                        "metodoPago":  {
+                                                                                           "$ref":  "#/components/schemas/MetodoPago"
+                                                                                       },
+                                                                        "detalles":  {
+                                                                                         "type":  "array",
+                                                                                         "items":  {
+                                                                                                       "$ref":  "#/components/schemas/DetalleVenta"
+                                                                                                   }
+                                                                                     }
+                                                                    }
+                                                 },
+                                       "LoginRequest":  {
+                                                            "type":  "object",
+                                                            "properties":  {
+                                                                               "correo":  {
+                                                                                              "type":  "string"
+                                                                                          },
+                                                                               "password":  {
+                                                                                                "type":  "string"
+                                                                                            }
+                                                                           }
+                                                        }
+                                   },
+                       "securitySchemes":  {
+                                               "bearerAuth":  {
+                                                                  "type":  "http",
+                                                                  "name":  "bearerAuth",
+                                                                  "scheme":  "bearer",
+                                                                  "bearerFormat":  "JWT"
+                                                              }
+                                           }
+                   }
+}

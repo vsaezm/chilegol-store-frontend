@@ -1,0 +1,10 @@
+[{"nombre":"Camiseta Colo-Colo 2026","precio":49990,"stock":24,"categoria":"Camisetas","equipo":"Colo-Colo","imagenes":["http://localhost:8081/img/goku-colocolo.webp"]},
+ {"nombre":"Camiseta U. de Chile 2026","precio":49990,"stock":15,"categoria":"Camisetas","equipo":"Universidad de Chile","imagenes":["http://localhost:8081/img/goku-udechile.webp"]},
+ {"nombre":"Camiseta U. Católica 2026","precio":47990,"stock":18,"categoria":"Camisetas","equipo":"Universidad Católica","imagenes":["http://localhost:8081/img/goku-ucatolica.webp"]},
+ {"nombre":"Camiseta Cobreloa 2026","precio":42990,"stock":10,"categoria":"Camisetas","equipo":"Cobreloa","imagenes":["http://localhost:8081/img/goku-cobreloa.webp"]},
+ {"nombre":"Camiseta Wanderers 2026","precio":39990,"stock":12,"categoria":"Camisetas","equipo":"Santiago Wanderers","imagenes":["http://localhost:8081/img/krilin-wanderers.webp"]},
+ {"nombre":"Camiseta Unión Española 2026","precio":39990,"stock":8,"categoria":"Camisetas","equipo":"Unión Española","imagenes":["http://localhost:8081/img/vegeta-uespanola.webp"]},
+ {"nombre":"Camiseta Palestino 2026","precio":41990,"stock":14,"categoria":"Camisetas","equipo":"Palestino","imagenes":["http://localhost:8081/img/piccolo-palestino.webp"]},
+ {"nombre":"Camiseta O'Higgins 2026","precio":38990,"stock":9,"categoria":"Camisetas","equipo":"O'Higgins","imagenes":["http://localhost:8081/img/tenshinhan-ohiggins.webp"]},
+ {"nombre":"Short Goten Negro Dragon Ball","precio":24990,"stock":20,"categoria":"Shorts","equipo":"Edición Especial Z","imagenes":["http://localhost:8081/img/goten-short-negro.webp"]},
+ {"nombre":"Short Trunks Blanco Dragon Ball","precio":24990,"stock":18,"categoria":"Shorts","equipo":"Edición Especial Z","imagenes":["http://localhost:8081/img/trunks-short-blanco.webp"]}]

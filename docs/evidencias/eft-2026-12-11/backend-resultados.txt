@@ -1,0 +1,7 @@
+﻿[INFO] Tests run: 13, Failures: 0, Errors: 0, Skipped: 0, Time elapsed: 2.646 s -- in com.chilegol.chilegol.ChilegolApplicationTests$Registro
+[INFO] Tests run: 0, Failures: 0, Errors: 0, Skipped: 0, Time elapsed: 13.74 s -- in com.chilegol.chilegol.ChilegolApplicationTests
+[INFO] Tests run: 4, Failures: 0, Errors: 0, Skipped: 0, Time elapsed: 1.602 s -- in com.chilegol.chilegol.CierreIntegrationTests
+[INFO] Tests run: 15, Failures: 0, Errors: 0, Skipped: 0, Time elapsed: 1.323 s -- in com.chilegol.chilegol.service.VentaServiceTest
+[INFO] Tests run: 32, Failures: 0, Errors: 0, Skipped: 0
+[INFO] BUILD SUCCESS
+[INFO] Total time:  22.882 s

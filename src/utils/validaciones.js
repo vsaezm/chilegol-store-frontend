@@ -21,6 +21,7 @@ export function esRunValido(run) {
     return false;
   }
   const cuerpo = limpio.slice(0, -1);
+  if (/^0+$/.test(cuerpo)) return false;
   const verificador = limpio.slice(-1);
   let suma = 0;
   let multiplo = 2;
@@ -89,6 +90,14 @@ export function validarRun(valor) {
   if (!/^[0-9]{6,8}[0-9kK]$/.test(v)) return "El RUN solo admite números y una K final.";
   if (!esRunValido(v)) return "El dígito verificador no corresponde a este RUN.";
   return true;
+}
+
+// Conserva el mínimo de seis dígitos del cuerpo y una única representación por RUN.
+export function normalizarRun(valor) {
+  const resultado = validarRun(valor);
+  if (resultado !== true) throw new TypeError(resultado);
+  const run = texto(valor).toUpperCase();
+  return run.slice(0, -1).replace(/^0+/, '').padStart(6, '0') + run.slice(-1);
 }
 
 export function validarNombreUsuario(valor) {

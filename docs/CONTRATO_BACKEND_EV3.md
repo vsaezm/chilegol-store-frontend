@@ -1,5 +1,21 @@
 # Contrato REST de ChileGol Store EV3
 
+## Contrato vigente del cierre — 11/12/2026
+
+Para las ramas locales actuales prevalecen este resumen y [CIERRE_EFT.md](CIERRE_EFT.md). Se conserva debajo la revisión histórica de `ed362fd`.
+
+- PostgreSQL con `ddl-auto: validate`, `dockerfile` y Compose. Neon requiere migración RUN previa.
+- BCrypt y JWT; proveedor concreto conectado en App; token en sessionStorage y perfil verificado al restaurar. Sin endpoint refresh/revocación; cierre local y reautenticación tras caducidad.
+- GET catálogo/imágenes/ubicaciones públicos. Catálogos de venta bajo `/api/v1/ventas/catalogos/*`, autenticados.
+- CRUD productos: ADMIN; POST sin ID, nombre máximo 100, precio/stock enteros no negativos y relaciones obligatorias. Usuarios: lista ADMIN; detalle ADMIN o titular. Ventas: listado global ADMIN/VENDEDOR; historial propio CLIENTE; POST ADMIN/CLIENTE, con titularidad del cliente comprobada.
+- Registro público con RUN/dirección y rol CLIENTE asignado por servidor. Duplicados identificados: 409. Ruta privada sin JWT válido: 401. Permiso insuficiente: 403. Validación de producto: 400. IDs inexistentes aún no tienen mapeo general a 404.
+- Venta PENDIENTE con dirección propia, métodos existentes, precios del catálogo, bloqueo de productos y transacción; sin cobro bancario ni idempotencia.
+- 22 operaciones/18 rutas Swagger. CRUD y compra React probados en PostgreSQL local; Neon solo lectura. No hay CRUD de usuarios ni renovación JWT.
+
+Los apartados históricos sobre proveedor futuro, login sin hash o integración sin ejecutar no describen estas ramas de cierre. Pendientes actuales: [MATRIZ_EFT.md](MATRIZ_EFT.md).
+
+La actualización del 2 de diciembre documenta el registro y el login de las ramas locales de cierre en las tablas de operaciones, modelos y cuerpos. Los apartados históricos de seguridad y conexión describen la revisión del commit `ed362fd`. El estado de las pruebas y el orden de despliegue del registro con RUN figuran en [ESTADO_EV3.md](ESTADO_EV3.md#registro-con-run-en-las-ramas-de-cierre).
+
 ## Código fuente verificado
 
 Revisión de solo lectura de `chilegol-backend` publicado en `main` y `backend`, commit `ed362fd`. `pom.xml` declara Java 21, Spring Boot 4.1.2, el controlador PostgreSQL y `springdoc-openapi-starter-webmvc-ui` 3.0.0. El repositorio incluye `mvnw`, `mvnw.cmd` y `.mvn/wrapper/maven-wrapper.properties`. La configuración admite PostgreSQL mediante variables de entorno. La revisión publicada incluye `.dockerignore` y `docker-compose.yml`. `application.yaml` configura el puerto `8081`, las variables `DB_URL`, `DB_USER` y `DB_PASSWORD`, y `ddl-auto: update`.
@@ -25,8 +41,8 @@ El acceso de la última columna describe el uso previsto en ChileGol a partir de
 | DELETE | `/api/v1/productos/{id}` | Eliminar producto | ID de producto | `204` sin cuerpo | `ADMIN` |
 | GET | `/api/v1/usuarios` | Listar usuarios | — | `200` lista de `Usuario` | `ADMIN` |
 | GET | `/api/v1/usuarios/{id}` | Consultar usuario | ID de usuario | `200` `Usuario` | `ADMIN`. Cualquier uso para la cuenta propia debe validar titularidad. |
-| POST | `/api/v1/usuarios/registro` | Registrar cuenta | `Usuario`, con `@Valid` | `201` `Usuario` o `400` con el mensaje de la excepción capturada | Registro |
-| POST | `/api/v1/usuarios/login` | Comprobar credenciales | `LoginRequest` con `correo` y `password` | `200` `Usuario` o `401` con el mensaje de la excepción capturada | Inicio de sesión |
+| POST | `/api/v1/usuarios/registro` | Registrar cuenta | `Usuario` con RUN obligatorio | `201` con la cuenta creada, `400` por datos inválidos o `409` por duplicado | Público |
+| POST | `/api/v1/usuarios/login` | Comprobar credenciales | `LoginRequest` con `correo` y `password` | `200` con `AuthResponse` o `401` por credenciales incorrectas | Público |
 | GET | `/api/v1/catalogos/categorias` | Listar categorías | — | `200` lista de `Categoria` | Público |
 | GET | `/api/v1/catalogos/equipos` | Listar equipos | — | `200` lista de `Equipo` | Público |
 | GET | `/api/v1/ubicaciones/regiones` | Listar regiones | — | `200` lista de `Region` | Por acordar según uso en registro o compra |
@@ -50,7 +66,7 @@ Los identificadores del backend son `Long` generados con `IDENTITY`. Precios, st
 | `Producto` | `idProducto`, `nombre`, `precio`, `stock`, `categoria`, `equipo`, `imagenes`. El adaptador expone `id`, los nombres de categoría y equipo y `idCategoria` e `idEquipo` para sus relaciones. Precio y stock provienen de la respuesta. `codigo`, `descripcion` y `stockCritico` existen solo en la demostración. |
 | `Categoria`, `Equipo` | `idCategoria` o `idEquipo` y `nombre`. |
 | `Imagen` | `idImagen`, `url`, `producto`. La referencia de vuelta a `producto` se excluye del JSON con `@JsonBackReference`. El adaptador conserva `id` y `url`, calcula `src` cuando puede obtener una URL HTTP(S) sin credenciales y selecciona la primera URL utilizable como `imagen`. |
-| `Usuario` | `idUsuario`, `nombre`, `apellido`, `correo`, `password`, `rol`, `direcciones`. `password` es de escritura para Jackson y el adaptador lo omite incluso si aparece en una respuesta. `idUsuario` se expone como `id` y `apellido` como `apellidos`. La primera dirección aporta los campos de presentación `direccion`, `comuna` y `region`; la lista completa conserva sus identificadores. `run` y `fechaNacimiento` son campos locales de EP2. |
+| `Usuario` | `idUsuario`, `nombre`, `apellido`, `correo`, `run`, `password`, `rol`, `direcciones`. En las ramas de cierre, `run` y `password` son de escritura para Jackson. `idUsuario` se expone como `id` y `apellido` como `apellidos`. La primera dirección aporta los campos de presentación `direccion`, `comuna` y `region`. La lista completa conserva sus identificadores. `fechaNacimiento` pertenece al modo local de EP2. |
 | `Rol` | `idRol` y `nombre`. El modelo es una entidad y `nombre` es un `String`. Los comentarios nombran `ADMIN`, `VENDEDOR` y `CLIENTE`. El adaptador usa `Administrador`, `Vendedor` y `Cliente` para mostrarlos y deja `tipo` en `null` ante un nombre desconocido. Se desconoce el contenido efectivo de la tabla y sus IDs. |
 | `Direccion` | `idDireccion`, `calle`, `numero`, `detalle`, `comuna`, `usuario`. `numero` es texto. La referencia de vuelta a `usuario` se excluye del JSON con `@JsonBackReference`. El adaptador conserva la comuna y su región. |
 | `Comuna`, `Region` | `Comuna` contiene `idComuna`, `nombre` y `region`. `Region` contiene `idRegion` y `nombre`. |
@@ -61,15 +77,15 @@ Los identificadores del backend son `Long` generados con `IDENTITY`. Precios, st
 ### Cuerpos preparados por el frontend
 
 - **Producto.** Envía `nombre`, `precio`, `stock`, `categoria: { idCategoria }`, `equipo: { idEquipo }` y, opcionalmente, `imagenes: [{ url }]`. En `PUT`, el servicio Java reemplaza la lista de imágenes cuando la recibe. Omitirla conserva la lista y enviar `[]` la vacía.
-- **Login.** Convierte `clave` en `password` y envía `correo`. El resultado se adapta como un usuario.
-- **Registro.** Envía `nombre`, `apellido`, `correo`, `password` y, si corresponde, `direcciones: [{ calle, numero, detalle, comuna: { idComuna } }]`. El adaptador omite el rol. El servicio Java busca `CLIENTE` por nombre cuando falta el rol.
+- **Login.** Convierte `clave` en `password` y envía `correo`. La respuesta contiene el JWT, ID, nombre, correo y rol. Las cuentas históricas con RUN nulo pueden seguir iniciando sesión.
+- **Registro.** Envía `run`, `nombre`, `apellido`, `correo`, `password` y la dirección con `calle`, `numero`, `detalle` y `comuna: { idComuna }`. El RUN lleva de seis a ocho dígitos de cuerpo y un verificador de módulo 11, sin separadores. Se normalizan la K, los espacios exteriores y los ceros iniciales redundantes. El servidor asigna `CLIENTE` y vincula cada dirección nueva a la cuenta. Ante un duplicado identificado, el cuerpo del HTTP 409 incluye `codigo` con `RUN_DUPLICADO` o `CORREO_DUPLICADO`.
 - **Venta.** Envía `usuario: { idUsuario }`, `direccion: { idDireccion }`, `estado: { idEstado }`, `metodoEnvio: { idMetodoEnvio }`, `metodoPago: { idMetodoPago }` y `detalles: [{ producto: { idProducto }, cantidad }]`. El frontend exige al menos una línea y cantidades positivas. El servicio Java ajusta stock y calcula el precio unitario y total con el precio del producto y el costo de envío dentro de su método transaccional. La fecha, el total y los precios unitarios se omiten del cuerpo preparado.
 
 Los controladores devuelven la entidad guardada. El código puede conservar relaciones construidas solo con el identificador, como la categoría de un producto o la comuna de una dirección recién registrada. El servicio frontend expone `{ id }` al crear o actualizar un producto y al registrar un usuario. Al registrar una venta, expone `{ id, fecha, total }`. Las consultas adaptan los modelos completos para su presentación.
 
 Como decisión del frontend, las rutas de imágenes relativas se resuelven desde el origen de la API. El contrato Java solo define `url` como texto. El servidor que aloja esas rutas y su convención efectiva siguen pendientes de confirmación. Al integrar las vistas, se debe pasar `imagen` directamente al átomo `Image` cuando tenga una URL y usar `resolverImagen()` si es `null`. El átomo gestiona los errores de carga. El resolvedor local de EP2 está diseñado para nombres de archivos del catálogo de demostración.
 
-## Seguridad observada en el código
+## Seguridad observada en la revisión histórica de `ed362fd`
 
 - No hay dependencias de Spring Security ni se encontró un filtro de autenticación, emisión o validación de JWT, renovación, cierre de sesión del servidor o restricciones efectivas por rol.
 - El login compara la contraseña directamente y devuelve `Usuario`. El registro persiste el objeto recibido y solo aplica el rol `CLIENTE` por defecto cuando el rol viene ausente. El servidor necesita validar y asignar el rol por su cuenta y almacenar contraseñas con un codificador adecuado.

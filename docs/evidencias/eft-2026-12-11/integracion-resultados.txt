@@ -1,0 +1,3 @@
+﻿    √ registra, autentica, restaura sesión, compra y confirma stock e historial persistidos (726ms)
+Edge 157.0.0.0 (Windows 10): Executed 1 of 1 SUCCESS (0.751 secs / 0.726 secs)
+11-12-2026, 3:13:21 p. m. - TOTAL: 1 SUCCESS

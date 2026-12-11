@@ -43,6 +43,7 @@ describe('Flujos REST con transporte simulado', () => {
   let peticion;
   let lista;
   let responderVenta;
+  let responderRegistro;
   let rolActual;
   let token;
 
@@ -51,6 +52,7 @@ describe('Flujos REST con transporte simulado', () => {
     rolActual = 'CLIENTE';
     token = null;
     responderVenta = () => json(venta, 201);
+    responderRegistro = () => json(usuario, 201);
     peticion = spyOn(window, 'fetch').and.callFake(async (url, opciones) => {
       const ruta = url.slice(base.length + 1);
       const { method, body } = opciones;
@@ -60,7 +62,7 @@ describe('Flujos REST con transporte simulado', () => {
         return json({ token, idUsuario: 19, nombre: usuario.nombre, correo: usuario.correo, rol: rolActual });
       }
       if (method === 'POST' && ruta === 'ventas') return responderVenta();
-      if (method === 'POST' && ruta === 'usuarios/registro') return json(usuario, 201);
+      if (method === 'POST' && ruta === 'usuarios/registro') return responderRegistro();
       if (method === 'POST' && ruta === 'productos') {
         lista = [...lista, { ...producto, idProducto: 56, nombre: JSON.parse(body).nombre }];
         return json({ idProducto: 56 }, 201);
@@ -135,7 +137,7 @@ describe('Flujos REST con transporte simulado', () => {
     expect(screen.queryByRole('button', { name: /Editar|Eliminar/ })).toBeNull();
   });
 
-  it('reinicia la comuna al cambiar región y registra una dirección sin asignar un rol', async () => {
+  async function llenarRegistro() {
     render(<RegisterApi catalogos={servicios.catalogos} registrar={servicios.usuarios.registrar} />);
     await screen.findByRole('option', { name: region.nombre });
     cambiar('Región', '8');
@@ -145,20 +147,62 @@ describe('Flujos REST con transporte simulado', () => {
     await screen.findByRole('option', { name: comuna2.nombre });
     expect(screen.getByLabelText('Comuna').value).toBe('');
     cambiar('Comuna', '15'); cambiar('Nombre', 'Cliente'); cambiar('Apellidos', 'Ficticio');
-    cambiar('Correo', usuario.correo); cambiar('Calle', 'Calle ficticia'); cambiar('Número', '42');
+    cambiar('Correo', 'cliente.prueba@gmail.com'); cambiar('Calle', 'Calle ficticia'); cambiar('Número', '42');
     cambiar('Contraseña', 'simulada');
+  }
+
+  it('reinicia la comuna al cambiar región y registra el RUN y la dirección sin asignar un rol', async () => {
+    await llenarRegistro();
+    cambiar('RUN', '1000005k');
     fireEvent.click(screen.getByRole('button', { name: 'Registrar' }));
     expect(await screen.findByText('Registro confirmado.')).toBeTruthy();
     const cuerpo = cuerpoDe('POST', 'usuarios/registro');
+    expect(cuerpo.run).toBe('1000005K');
     expect(cuerpo.rol).toBeUndefined();
     expect(cuerpo.password).toBe('simulada');
     expect(cuerpo.direcciones[0]).toEqual({ calle: 'Calle ficticia', numero: '42', detalle: '', comuna: { idComuna: 15 } });
     expect(localStorage.length).toBe(0);
   });
 
-  function abrirCheckout(onVaciarCarrito) {
+  it('indica el error de módulo 11 sin enviar el formulario', async () => {
+    await llenarRegistro();
+    cambiar('RUN', '10000050');
+    fireEvent.click(screen.getByRole('button', { name: 'Registrar' }));
+    await screen.findByText('El dígito verificador no corresponde a este RUN.');
+    expect(screen.getByLabelText('RUN').getAttribute('aria-invalid')).toBe('true');
+    expect(peticion.calls.allArgs().every(([, opciones]) => opciones.method === 'GET')).toBeTrue();
+  });
+
+  it('reutiliza las reglas académicas de registro antes de enviar datos', async () => {
+    await llenarRegistro();
+    cambiar('RUN', '1000005K');
+    cambiar('Nombre', 'N'.repeat(51));
+    cambiar('Apellidos', 'A'.repeat(101));
+    cambiar('Correo', 'cuenta@example.invalid');
+    cambiar('Contraseña', '123');
+    cambiar('Calle', 'C'.repeat(301));
+    fireEvent.click(screen.getByRole('button', { name: 'Registrar' }));
+    await screen.findByText('El nombre no puede superar los 50 caracteres.');
+    expect(screen.getByText('Los apellidos no pueden superar los 100 caracteres.')).toBeTruthy();
+    expect(screen.getByText(/Usa un correo terminado/)).toBeTruthy();
+    expect(screen.getByText('La contraseña debe tener entre 4 y 10 caracteres.')).toBeTruthy();
+    expect(screen.getByText('La dirección no puede superar los 300 caracteres.')).toBeTruthy();
+    expect(peticion.calls.allArgs().every(([, opciones]) => opciones.method === 'GET')).toBeTrue();
+  });
+
+  it('señala un RUN duplicado y conserva la dirección para corregir el registro', async () => {
+    responderRegistro = () => json({ codigo: 'RUN_DUPLICADO' }, 409);
+    await llenarRegistro();
+    cambiar('RUN', '1000005K');
+    fireEvent.click(screen.getByRole('button', { name: 'Registrar' }));
+    await screen.findByText('Ya existe una cuenta con ese RUN.');
+    expect(screen.getByLabelText('Calle').value).toBe('Calle ficticia');
+    expect(screen.queryByText('Registro confirmado.')).toBeNull();
+  });
+
+  function abrirCheckout(onVaciarCarrito, direcciones = [{ id: 7, calle: direccion.calle, numero: direccion.numero }]) {
     return render(<MemoryRouter initialEntries={['/checkout']}><Routes>
-      <Route path="/checkout" element={<Checkout usuario={{ id: 19, nombre: 'Cliente Ficticio', direcciones: [{ id: 7, calle: direccion.calle, numero: direccion.numero }] }}
+      <Route path="/checkout" element={<Checkout usuario={{ id: 19, nombre: 'Cliente Ficticio', direcciones }}
         carrito={[{ id: 55, cantidad: 2, precio: 12000, stock: 4, nombre: producto.nombre }]} servicios={servicios} onVaciarCarrito={onVaciarCarrito} />} />
       <Route path="/pago-exitoso" element={<PaymentSuccess demo={false} usuario={{ id: 19 }} />} />
     </Routes></MemoryRouter>);
@@ -170,6 +214,31 @@ describe('Flujos REST con transporte simulado', () => {
     const form = screen.getByRole('form', { name: 'Confirmar compra' });
     fireEvent.submit(form);
     return form;
+  }
+
+  it('identifica solo la dirección y el estado faltantes cuando existen pago y envío', async () => {
+    spyOn(servicios.catalogos, 'estados').and.resolveTo([{ id: 3, nombre: 'PAGADO' }]);
+    abrirCheckout(jasmine.createSpy('vaciar'), []);
+    await screen.findByText(/Falta el estado inicial PENDIENTE/);
+    expect(within(screen.getByRole('status')).getAllByRole('listitem').map((li) => li.textContent)).toEqual([
+      'Tu cuenta no tiene una dirección de envío registrada.',
+      'Falta el estado inicial PENDIENTE en el catálogo de ventas.',
+    ]);
+    expect(screen.queryByRole('button', { name: 'Registrar venta' })).toBeNull();
+    expect(peticion.calls.allArgs().every(([, opciones]) => opciones.method === 'GET')).toBeTrue();
+  });
+
+  for (const [metodo, mensaje] of [
+    ['metodosEnvio', 'No hay métodos de envío disponibles.'],
+    ['metodosPago', 'No hay métodos de pago disponibles.'],
+  ]) {
+    it(`identifica la falta de ${metodo} aunque el resto esté disponible`, async () => {
+      spyOn(servicios.catalogos, metodo).and.resolveTo([]);
+      abrirCheckout(jasmine.createSpy('vaciar'));
+      await screen.findByText(mensaje);
+      expect(within(screen.getByRole('status')).getAllByRole('listitem').length).toBe(1);
+      expect(screen.queryByRole('form', { name: 'Confirmar compra' })).toBeNull();
+    });
   }
 
   it('impide el doble envío y confirma el ID y total del servidor antes de vaciar', async () => {

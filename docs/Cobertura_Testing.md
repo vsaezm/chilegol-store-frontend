@@ -1,5 +1,15 @@
 # Cobertura del Testing
 
+## Resultado vigente EFT — 11/12/2026
+
+**139/139 pruebas frontend aprobadas**, Edge Headless, Jasmine/Karma. Sentencias 80,27 % (1062/1323); ramas 76,51 % (948/1239); funciones 82,60 % (342/414); líneas 83,42 % (921/1104). Fuente: `coverage/coverage-summary.json`. ESLint y build aprobados.
+
+Backend: **32 pruebas aprobadas** con JUnit/Mockito y Spring/H2; Maven verify genera JAR sin Neon. Prueba optativa `scripts/eft/IntegracionReal.spec.js`: **1/1 aprobada** con React/Spring/PostgreSQL local y HTTP real. No mezclar esa prueba con el porcentaje de cobertura unitario. `scripts/eft/verificar-api.mjs` comprueba roles, CRUD, duplicados, stock, CORS, Swagger e imágenes por HTTP.
+
+Ver [informe y límites](CIERRE_EFT.md) y [comandos reproducibles](TUTORIAL_EFT.md). No se midió cobertura Java ni carga/concurrencia. El informe académico EFT conserva estos resultados y sus límites. Faltan capturas manuales actuales. Además, catálogo responsive: 6/6 pruebas Edge a 1440/390 px, sin modificar la cobertura unitaria.
+
+**El cuerpo siguiente conserva la evidencia histórica de EP2 (10 pruebas); no usar esa cifra como resultado final.**
+
 **Proyecto:** ChileGol Store 2.0 (React)
 **Herramientas:** Jasmine 4.6, Karma 6.4, Testing Library, karma-coverage (Istanbul)
 **Resultado:** 10 de 10 pruebas aprobadas

@@ -5,14 +5,17 @@ import Input from '../components/atoms/Input';
 import FormGroup from '../components/molecules/FormGroup';
 import EstadoConsulta from '../components/molecules/EstadoConsulta';
 import useConsulta from '../services/useConsulta';
+import { validarRun, validarNombreUsuario, validarApellidos, validarCorreo, validarClave, validarDireccion } from '../utils/validaciones';
 
 const campos = [
   ['nombre', 'Nombre', 'text'], ['apellidos', 'Apellidos', 'text'], ['correo', 'Correo', 'email'],
   ['calle', 'Calle', 'text'], ['numero', 'Número', 'text'], ['detalle', 'Detalle de dirección', 'text'],
 ];
+const reglas = { nombre: validarNombreUsuario, apellidos: validarApellidos, correo: validarCorreo, calle: validarDireccion };
+const autocompletar = { nombre: 'given-name', apellidos: 'family-name', correo: 'email', calle: 'address-line1', detalle: 'address-line2' };
 
 export default function RegisterApi({ catalogos, registrar }) {
-  const { register, control, setValue, handleSubmit, reset, formState: { isSubmitting } } = useForm({
+  const { register, control, setValue, setError, handleSubmit, reset, formState: { errors, isSubmitting } } = useForm({
     defaultValues: { region: '', comuna: '' },
   });
   const region = useWatch({ control, name: 'region' });
@@ -37,14 +40,21 @@ export default function RegisterApi({ catalogos, registrar }) {
     setRespuesta(null);
     try {
       await registrar({
+        run: datos.run,
         nombre: datos.nombre, apellidos: datos.apellidos, correo: datos.correo, clave: datos.clave,
         direcciones: [{ calle: datos.calle, numero: datos.numero, detalle: datos.detalle, idComuna: datos.comuna }],
       });
       reset();
       setRespuesta({ mensaje: 'Registro confirmado.' });
-    } catch {
+    } catch (error) {
       setValue('clave', '');
-      setRespuesta({ error: 'No se pudo completar el registro.' });
+      if (error.status === 409 && error.detalle?.codigo === 'RUN_DUPLICADO') {
+        setError('run', { message: 'Ya existe una cuenta con ese RUN.' }, { shouldFocus: true });
+      } else if (error.status === 409 && error.detalle?.codigo === 'CORREO_DUPLICADO') {
+        setError('correo', { message: 'Ya existe una cuenta con ese correo.' }, { shouldFocus: true });
+      } else {
+        setRespuesta({ error: 'No se pudo completar el registro.' });
+      }
     } finally {
       enviando.current = false;
     }
@@ -58,10 +68,14 @@ export default function RegisterApi({ catalogos, registrar }) {
           {!registrar && <p className="aviso mb-3">El registro API está pendiente de seguridad. Puedes consultar regiones y comunas.</p>}
           {registrar && (
             <>
-              {campos.map(([id, label, type]) => <FormGroup key={id} id={`registro-${id}`} label={label} opcional={id === 'detalle'}>
-                <Input type={type} required={id !== 'detalle'} {...register(id)} />
+              <FormGroup id="registro-run" label="RUN" error={errors.run?.message}
+                ayuda="Escribe entre 7 y 9 caracteres, sin puntos ni guion e incluyendo el dígito verificador.">
+                <Input type="text" autoComplete="off" aria-required="true" {...register('run', { validate: validarRun })} />
+              </FormGroup>
+              {campos.map(([id, label, type]) => <FormGroup key={id} id={`registro-${id}`} label={label} opcional={id === 'detalle'} error={errors[id]?.message}>
+                <Input type={type} required={id !== 'detalle'} autoComplete={autocompletar[id]} {...register(id, { validate: reglas[id] })} />
               </FormGroup>)}
-              <FormGroup id="registro-clave" label="Contraseña"><Input type="password" autoComplete="new-password" required {...register('clave')} /></FormGroup>
+              <FormGroup id="registro-clave" label="Contraseña" error={errors.clave?.message}><Input type="password" autoComplete="new-password" required {...register('clave', { validate: validarClave })} /></FormGroup>
             </>
           )}
           <div className="campos-par">

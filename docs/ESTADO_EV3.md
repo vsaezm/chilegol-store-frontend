@@ -1,5 +1,38 @@
+# Cierre académico definitivo EFT — 11/12/2026
+
+Destino: PostgreSQL local. Se preservan cuentas y compras. Instalación desde base vacía y preparación idempotente del catálogo y roles verificadas. Entregables y manifiesto en `C:\Users\vicen\Entrega_EFT_ChileGol`. Commits locales autorizados; push pendiente. Servidores de grabación conservados en 5173/8081. Los apartados fechados inferiores conservan la historia; el estado vigente se detalla en `CIERRE_EFT.md`.
 
 # Estado del proyecto ChileGol Store EV3
+
+## Estado vigente del cierre EFT — 11/12/2026
+
+### Corrección del catálogo local para la grabación
+
+La API devolvía únicamente el producto de auditoría; la grilla original `auto-fit` expandía esa tarjeta. Se incorporaron los diez productos originales (ocho camisetas y dos shorts) mediante un snapshot de solo lectura del catálogo original, con sus precios, stock inicial, categorías, equipos e imágenes. Neon no fue modificado. La API local devuelve ahora 11 productos: se conserva el fixture por sus ventas asociadas.
+
+`scripts/eft/catalogo-original.json` conserva el snapshot sin credenciales. `scripts/eft/cargar-catalogo-local.mjs` carga exclusivamente en el contenedor `chilegol-eft-audit-20261211`, base `chilegol_eft`, dentro de una transacción con bloqueo. Solo inserta registros faltantes; no reinicia stock ni cambia precios de productos existentes. Dos ejecuciones consecutivas confirmaron idempotencia: la segunda insertó cero categorías, equipos, productos e imágenes. Antes/después se conservaron 13 usuarios, 4 ventas y 4 detalles. El script de arranque invoca esta carga automáticamente.
+
+No se modificaron CSS ni componentes. Pruebas con API real y CSS original en Edge Headless: Inicio (4 destacados), Productos (11 tarjetas e imágenes cargadas) y Categorías (8 camisetas/2 shorts), en escritorio y ventana móvil: 6/6 aprobadas. ESLint y build aprobados. Los servidores permanecen funcionando para grabar. Para repetir solo la carga: definir `DOCKER_EXE` y ejecutar `node scripts/eft/cargar-catalogo-local.mjs` desde frontend. La carga no consulta Neon: usa el snapshot local.
+
+### Preparación posterior para grabar la demostración local
+
+Por instrucción del usuario, la demostración EFT utilizará PostgreSQL local. Se volvió a ejecutar satisfactoriamente `scripts/eft/iniciar-local.ps1` sobre el contenedor conservado. Se dejaron funcionando Spring Boot (PID 40768, puerto 8081) y Vite en modo API (PID 82244, puerto 5173). Frontend, catálogo y Swagger respondieron HTTP 200; el código servido por Vite confirma `VITE_MODO=api` y backend localhost:8081.
+
+Se crearon y verificaron tres cuentas ficticias: `admin.eft.local@gmail.com`, `vendedor.eft.local@gmail.com` y `cliente.eft.local@gmail.com`. Sus claves están únicamente en `tmp/CUENTAS_DEMO_LOCAL.md`, comprobado como excluido de Git. Los roles se asignaron exclusivamente en el contenedor PostgreSQL local. La cuenta cliente completó la venta #3 por $12.000, con historial y stock comprobados. La prueba integrada React/Karma volvió a aprobar registro con RUN, autenticación, restauración y compra. Quedaron 18 unidades del producto ficticio para la grabación. Se conservan los registros de pruebas previas.
+
+No se modificó código funcional, Neon ni las ramas; no hubo commit/push. Las cuentas y el catálogo pertenecen a la base local de auditoría, no a Neon. Para volver a iniciar, usar el tutorial; si el puerto 8081 está ocupado porque esta instancia sigue activa, no ejecutar nuevamente el script de arranque. Reiniciar el backend genera una nueva clave JWT temporal, por lo que se debe volver a iniciar sesión; las cuentas y compras permanecen en PostgreSQL.
+
+Esta sección prevalece sobre los pendientes históricos conservados debajo. Informe: [CIERRE_EFT.md](CIERRE_EFT.md); aceptación: [MATRIZ_EFT.md](MATRIZ_EFT.md); ejecución: [TUTORIAL_EFT.md](TUTORIAL_EFT.md).
+
+- Ramas de cierre y cambios locales previos conservados; sin commit/push.
+- 139/139 Jasmine/Karma; líneas 83,42 %. ESLint y Vite aprobados.
+- 32/32 JUnit/Mockito/H2; Maven verify y JAR aprobados con Java 21.
+- React, Spring y PostgreSQL local: registro, login, restauración, carrito, venta, historial y stock verificados. HTTP real comprobó CRUD, tres roles, duplicados, Swagger, CORS y diez imágenes.
+- Correcciones nuevas: reglas de registro reutilizadas; vendedor sin POST ventas/perfil ajeno; límites de productos; creación sin ID y respuestas HTTP 400/401 correctas.
+- Neon solo lectura: 10 productos, 5 categorías, 10 imágenes; falta columna RUN, falta PENDIENTE y un cliente no tiene dirección. Migraciones pendientes de autorización; no se escribieron datos.
+- Renovación/revocación JWT, capturas, documentos académicos y publicación pendientes. No declarar cumplimiento total ni despliegue definitivo.
+
+Los registros fechados siguientes son evidencia histórica, no resultados de esta auditoría.
 
 Actualizado el 29/11/2026 en la rama `ev3-frontend`.
 
@@ -278,6 +311,33 @@ Edge Headless, ESLint y la compilación de Vite. Jasmine/Karma
 registró 76,01 % de sentencias, 73,04 % de ramas, 79,94 % de
 funciones y 79,41 % de líneas.
 
-La validación integral contra Spring Boot, incluyendo
-autenticación JWT y autorización efectiva del servidor,
-permanece pendiente.
+## Cierre local del 2 de diciembre de 2026
+
+Ramas de trabajo: `ev3-cierre` en frontend y `ev3-cierre-backend` en backend.
+
+- Según el diagnóstico de la sesión, JWT funciona y el cliente de prueba tiene dos opciones de pago y dos de envío. Faltan una dirección propia y el estado inicial `PENDIENTE`. El checkout identifica cada requisito faltante y conserva el carrito. La suite reproduce ese escenario y la ausencia individual de cada método.
+- `VentaService` contrasta dirección, usuario y estado con los registros del servidor, exige cantidades positivas y valida el stock acumulado de cada producto. Bloquea los productos durante la transacción y calcula el total con precios y costo de envío del catálogo.
+- El script manual del backend `scripts/checkout_prueba.sql` comprueba el ID, correo y rol del cliente, y la existencia de la comuna. Usa el esquema `public`, acepta un estado pendiente ya existente e incorpora la dirección ficticia solo si la cuenta sigue sin direcciones. Queda pendiente su ejecución autorizada y la comprobación del checkout con una venta real.
+- La lectura de `GET /api/v1/productos` devolvió diez productos con diez URLs locales bajo `/img/`. Una imagen respondió HTTP 200. El frontend resuelve esas rutas sobre el origen de `VITE_API_URL`. En un despliegue, ese origen debe servir tanto `/api/v1` como `/img/`. Si se utiliza un proxy, ambas rutas deben apuntar al backend. La resolución con origen HTTPS se probó con datos simulados.
+- La página Nosotros asigna frontend, integración REST y QA a Vicente Sáez, y backend y base de datos a Benjamín Pizarro.
+
+| Verificación local | Resultado |
+| --- | --- |
+| Backend · Maven con Java 21 | 15 casos de JUnit/Mockito con repositorios simulados y una prueba de contexto Spring con H2 en memoria. 16 aprobados, cero fallos, errores u omitidos. |
+| Frontend · `npm run test:ci` | 135/135 aprobadas en Edge Headless. Cobertura de líneas del 80,51 %. |
+| Frontend · `npm run lint` y `npm run build` | Ambos finalizaron con código 0. |
+
+Para iniciar desde cada repositorio en Windows:
+
+- Backend con Docker Compose y su `.env` local configurado: `docker compose up --build backend` (puerto 8081). Para ejecutar las pruebas con Java 21: `.\mvnw.cmd test`.
+- Frontend con dependencias instaladas y `.env.local` configurado con `VITE_MODO=api` y `VITE_API_URL=http://localhost:8081/api/v1`: `npm.cmd run dev -- --port 5173 --strictPort`.
+
+### Registro con RUN en las ramas de cierre
+
+La inspección de los metadatos de PostgreSQL se hizo en una transacción de solo lectura. La tabla `public.usuario` carecía de columnas `run` y `rut`. La dirección tiene claves obligatorias a usuario y comuna.
+
+Para desplegar este cambio, aplicar primero la migración manual `scripts/registro_run.sql` del backend con autorización, luego desplegar el backend y por último el frontend. La migración se aplica una sola vez y agrega una columna nullable y una restricción única. Las cuentas existentes conservan un RUN nulo y su acceso por correo. Hibernate ahora usa `ddl-auto: validate` y el backend actualizado requiere la columna al iniciar. El script está pendiente de ejecución.
+
+El alta pública valida el módulo 11 en React y Spring, asigna el rol `CLIENTE` y guarda las direcciones en la misma transacción que la cuenta. La restricción única protege también altas simultáneas. El RUN es de escritura en la API y queda fuera del JWT.
+
+En la verificación aislada pasaron las 138 pruebas del frontend en Edge Headless, ESLint y la compilación de Vite. Maven con Java 21 aprobó 28 pruebas y generó el JAR ejecutable en una copia temporal del backend. Se verificaron con H2 y MockMvc el registro, la dirección persistida, el rol, el rechazo de duplicados y el acceso al perfil con JWT para cuentas nuevas y anteriores. El flujo sobre Neon queda pendiente de la migración autorizada.

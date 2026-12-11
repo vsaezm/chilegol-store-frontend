@@ -1,5 +1,11 @@
 # ChileGol Store · Frontend EV3
 
+## Cierre EFT vigente — 11/12/2026
+
+Ramas actuales: `ev3-cierre` y `ev3-cierre-backend`. Ver [informe](docs/CIERRE_EFT.md), [matriz oficial](docs/MATRIZ_EFT.md), [tutorial](docs/TUTORIAL_EFT.md) y [documentos pendientes](docs/DOCUMENTOS_EFT.md).
+
+Resultado: 139 pruebas frontend, 32 backend aisladas y una prueba React/Spring/PostgreSQL real aprobadas; ESLint y build aprobados. Neon sigue pendiente de migración RUN y preparación del checkout autorizadas. En modo API están conectados registro, JWT, catálogo, compra e historial, verificados localmente. Sin commits ni push. El resto del README conserva la guía histórica de EV3; sus referencias a pendientes y a `ev3-frontend` no sustituyen este cierre.
+
 Tienda de camisetas del fútbol chileno desarrollada con React, Vite, Atomic Design y React Hook Form. EV3 continúa el frontend de EP2. El modo demostración usa datos locales. El modo API consulta el catálogo y las ubicaciones mediante REST.
 
 Proyecto de la asignatura Desarrollo Fullstack II, Duoc UC.

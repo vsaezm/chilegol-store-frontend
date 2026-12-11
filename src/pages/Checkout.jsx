@@ -28,6 +28,12 @@ export default function Checkout({ carrito, usuario, servicios, onVaciarCarrito,
   const estado = estados.find(({ nombre }) => nombre.trim().toLowerCase() === 'pendiente');
   const envio = envios.find(({ id }) => String(id) === envioId);
   const direcciones = usuario?.direcciones ?? [];
+  const faltantes = [
+    !direcciones.length && 'Tu cuenta no tiene una dirección de envío registrada.',
+    !estado && 'Falta el estado inicial PENDIENTE en el catálogo de ventas.',
+    !envios.length && 'No hay métodos de envío disponibles.',
+    !pagos.length && 'No hay métodos de pago disponibles.',
+  ].filter(Boolean);
   const subtotal = carrito.reduce((suma, p) => suma + (p.noDisponible ? 0 : p.precio * p.cantidad), 0);
   const comprable = lineasComprables(carrito);
 
@@ -75,8 +81,11 @@ export default function Checkout({ carrito, usuario, servicios, onVaciarCarrito,
         : !usuario ? <p className="aviso"><Link to="/login" state={{ desde: '/checkout' }}>Inicia sesión para continuar</Link>.</p>
           : !comprable ? <p className="aviso">Revisa la disponibilidad de tu pedido en el carrito.</p> : (
             <EstadoConsulta consulta={consulta} recurso="las opciones de compra">
-              {!direcciones.length || !estado || !envios.length || !pagos.length ? (
-                <p className="aviso">La compra requiere una dirección propia, un estado pendiente y métodos disponibles.</p>
+              {faltantes.length > 0 ? (
+                <div className="aviso" role="status">
+                  <p>Para finalizar la compra, queda por resolver lo siguiente.</p>
+                  <ul>{faltantes.map((motivo) => <li key={motivo}>{motivo}</li>)}</ul>
+                </div>
               ) : (
                 <form className="formulario formulario--ancho" onSubmit={(evento) => handleSubmit(submit)(evento)} aria-label="Confirmar compra">
                   <div className="formulario__cuerpo">

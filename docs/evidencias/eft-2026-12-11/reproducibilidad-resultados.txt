@@ -1,0 +1,10 @@
+11/12/2026 - Ensayo independiente de preparación local
+Script iniciar-local.ps1, contenedor nuevo chilegol-eft-repro-20261211, PostgreSQL 55440, API 8082.
+Sin .env privado ni tmp preexistente como entrada. JAR compilado por Maven, fuentes SQL/JSON versionadas.
+Esquema JPA y datos mínimos creados. API: 11 productos (8 camisetas, 2 shorts, 1 fixture).
+Tres cuentas ADMIN/VENDEDOR/CLIENTE creadas y login aprobado.
+Segunda ejecución del preparador: 3 cuentas, sin duplicados ni cambio de claves.
+Segunda carga catálogo: INSERT 0 0 en todas las tablas de catálogo.
+Compra HTTP 201, total 12000, venta persistida e historial comprobado, stock 5 -> 4.
+Demostración original 5173/8081 conservada; login de tres cuentas y Swagger HTTP 200.
+Claves y tokens excluidos de esta evidencia. Neon no utilizado.

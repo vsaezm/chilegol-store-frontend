@@ -1,0 +1,9 @@
+﻿    √ Inicio muestra cuatro destacados en columnas (313ms)
+    √ Inicio muestra cuatro destacados en columnas (289ms)
+    √ Productos muestra los once registros y todas las imágenes cargan (191ms)
+    √ Productos muestra los once registros y todas las imágenes cargan (211ms)
+    √ Categorías filtra ocho camisetas y dos shorts con sus equipos (152ms)
+    √ Categorías filtra ocho camisetas y dos shorts con sus equipos (130ms)
+Edge 157.0.0.0 (Windows 10): Executed 3 of 3 SUCCESS (0.662 secs / 0.63 secs)
+Edge 157.0.0.0 (Windows 10): Executed 3 of 3 SUCCESS (0.679 secs / 0.656 secs)
+11-12-2026, 8:11:15 p. m. - TOTAL: 6 SUCCESS

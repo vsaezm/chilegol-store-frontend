@@ -42,7 +42,7 @@ export default function ProductFormApi({ producto, categorias, equipos, onGuarda
             <option value="">Selecciona un equipo</option>{equipos.map(({ id, nombre }) => <option key={id} value={id}>{nombre}</option>)}
           </Input></FormGroup>
         </div>
-        <FormGroup id="api-imagenes" label="Imágenes" opcional ayuda="Ingresa una URL por línea." error={errors.urls?.message}>
+        <FormGroup id="api-imagenes" label="Imágenes" opcional ayuda="Ingresa una URL por línea. Para imágenes del backend, usa /img/nombre.webp." error={errors.urls?.message}>
           <Input as="textarea" {...register('urls')} />
         </FormGroup>
       </div>

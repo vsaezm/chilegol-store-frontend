@@ -18,13 +18,13 @@ export default function About() {
         <div className="equipo su-20">
           <article>
             <h3>Benjamín Pizarro</h3>
-            <p><strong>Desarrollador Full Stack & Diseñador UI</strong></p>
-            <p>Especialista en arquitectura de interfaz y experiencia de usuario Saiyajin.</p>
+            <p><strong>Backend y base de datos</strong></p>
+            <p>Desarrolla los servicios en Spring Boot y gestiona la base de datos PostgreSQL.</p>
           </article>
           <article>
             <h3>Vicente Sáez</h3>
-            <p><strong>Desarrollador Backend & QA Tester</strong></p>
-            <p>Encargado de la lógica de datos, autenticación y la suite de pruebas automatizadas.</p>
+            <p><strong>Frontend, integración REST y QA</strong></p>
+            <p>Desarrolla la interfaz en React, la integra con la API REST y verifica los flujos de la tienda.</p>
           </article>
         </div>
       </div>

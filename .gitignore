@@ -28,3 +28,6 @@ dist-ssr
 
 # Reporte de cobertura de las pruebas
 coverage
+
+# Archivos temporales de auditoría; pueden incluir logs locales.
+tmp/
